@@ -193,6 +193,37 @@ const PRESETS = {
     hat: 'm1', hatCol: '#5d6a3e', details: ['belt', 'epaulettes'], beltCol: '#33301f', backBox: '#55643a', prop: 'rifle', at: 0.8 },
   tukangBakso: { ...RICK, name: 'Tukang bakso (topi terbalik, celemek, mangkok)', jacket: '#d96f32', jacket2: '#b85724', pattern: ['stripes', '#f7e8c8'], armCol: '#cf652c', legCol: '#5a4632', shoeCol: '#2e2620',
     hat: 'cap', capBack: true, hatCol: '#b23a2e', details: ['apron', 'towel'], apronCol: '#f2ead8', prop: 'bowl', at: 1.3 },
+  // Keluarga & lingkungan (ayah, ibu, tetangga, dst.) — ciri pakaian umum, bukan wajah orang asli.
+  // scale: anak/bayi lebih kecil; semua potongan bisa diganti: { ...SR.PRESETS.ibu, hijab:'#7a2e4a', jacket:'#2e7d5b' }
+  ayah: { ...RICK, name: 'Ayah (kemeja kotak, kacamata)', jacket: '#3e6b8e', jacket2: '#2f5470', pattern: ['plaid', '#d9e6ee'], armCol: '#3a6384', legCol: '#3a3f47', shoeCol: '#2a2320',
+    hair: 'short', hairCol: '#241a16', glasses: true, details: ['buttons', 'pocket'], btn: '#f0ead8', prop: 'phone', at: 0.9 },
+  ibu: { ...RICK, name: 'Ibu (hijab, daster bunga, tas belanja)', jacket: '#b8577a', jacket2: '#9c4666', pattern: ['dots', '#f7d9e4'], armCol: '#a84f6f', legCol: '#5a3444', shoeCol: '#3a2a30',
+    hijab: '#7a2e4a', skirt: '#6e3550', skirtHemCol: '#f7d9e4', prop: 'bag', at: 1.1 },
+  kakek: { ...RICK, name: 'Kakek (peci, jenggot putih, sarung, tongkat)', jacket: '#8a7a5e', jacket2: '#6f6249', armCol: '#7d6f55', legCol: '#5a4c38', shoeCol: '#3a2e22',
+    hat: 'peci', hatCol: '#1c1a18', beard: '#e8e4da', glasses: true, details: ['buttons'], btn: '#e8dcc0',
+    skirt: '#5e6b4a', skirtPattern: ['plaid', '#d9d2a8'], skirtHemCol: '#46523a', prop: 'cane', at: 0.6 },
+  nenek: { ...RICK, name: 'Nenek (kerudung krem, kebaya batik, tongkat)', jacket: '#6b4a6e', jacket2: '#553a58', pattern: ['batik', '#e3cfe0'], armCol: '#5f4263', legCol: '#46324a', shoeCol: '#2e2230',
+    hijab: '#d8cfc0', glasses: true, details: ['buttons'], btn: '#e3cfe0',
+    skirt: '#4a3550', skirtHemCol: '#e3cfe0', prop: 'cane', at: 1.3 },
+  anakLaki: { ...RICK, name: 'Anak laki-laki (topi, kaos garis, bola)', jacket: '#e8a13a', jacket2: '#c9852a', pattern: ['hstripes', '#f7ecd2'], armCol: '#df982f', legCol: '#2e5a7d', shoeCol: '#c8352f',
+    hat: 'cap', capBack: true, hatCol: '#2e7d5b', backBox: '#2e7d5b', prop: 'ball', scale: 0.68, at: 1.0 },
+  anakPerempuan: { ...RICK, name: 'Anak perempuan (kuncir dua, gaun pink)', jacket: '#e87aa0', jacket2: '#cf5f87', pattern: ['dots', '#fdeef4'], armCol: '#df6f96', legCol: '#f2d7e0', shoeCol: '#b23a5e',
+    hair: 'pigtails', hairCol: '#2a1c14', details: ['bow'], tieCol: '#c8352f',
+    skirt: '#e87aa0', skirtHemCol: '#fdeef4', skirtLen: 0.55, scale: 0.68, at: 0.8 },
+  bayi: { ...RICK, name: 'Bayi (baju kodok, dot)', jacket: '#7ec8c0', jacket2: '#5fa8a0', pattern: ['dots', '#eefaf7'], armCol: '#6fb8b0', legCol: '#7ec8c0', shoeCol: '#f2ead8',
+    hair: 'tuft', hairCol: '#3a2a20', details: ['buttons'], btn: '#f7f5ee', prop: 'bottle', scale: 0.45, headR: 0.34, at: 1.2 },
+  tetanggaLaki: { ...RICK, name: 'Tetangga laki-laki (kaos, topi terbalik, sarung)', jacket: '#4a9d8f', jacket2: '#3a7d71', pattern: ['zigzag', '#e8f2d8'], armCol: '#438f81', legCol: '#5a4632', shoeCol: '#2e2620',
+    hat: 'cap', capBack: true, hatCol: '#e8c53a', details: ['towel'],
+    skirt: '#7d4a3a', skirtPattern: ['plaid', '#e0c8a0'], skirtHemCol: '#5f382c', prop: 'phone', at: 1.4 },
+  tetanggaPerempuan: { ...RICK, name: 'Tetangga perempuan (daster cerah, rambut panjang)', jacket: '#d96f32', jacket2: '#b85724', pattern: ['dots', '#fde8c8'], armCol: '#cf652c', legCol: '#6e3a26', shoeCol: '#3a2a20',
+    hair: 'long', hairCol: '#241612', details: ['towel'], skirt: '#c95f2a', skirtHemCol: '#fde8c8', prop: 'bag', at: 0.7 },
+  pakRT: { ...RICK, name: 'Pak RT (batik, peci, papan klip)', jacket: '#7a4a2e', jacket2: '#5f3822', pattern: ['batik', '#e8cfa8'], armCol: '#6e4229', legCol: '#33383f', shoeCol: '#1c1a18',
+    hat: 'peci', hatCol: '#1c1a18', glasses: true, details: ['buttons', 'pocket', 'badge'], btn: '#e8cfa8', prop: 'clipboard', at: 1.0 },
+  ibuWarung: { ...RICK, name: 'Ibu warung (hijab, celemek, sendok sayur)', jacket: '#2e7d5b', jacket2: '#245f46', pattern: ['dots', '#d8eed8'], armCol: '#2a7052', legCol: '#3a4a3a', shoeCol: '#2a2e26',
+    hijab: '#e8a13a', details: ['apron', 'towel'], apronCol: '#f2ead8', skirt: '#2e5a44', skirtHemCol: '#d8eed8', prop: 'ladle', at: 1.2 },
+  ustaz: { ...RICK, name: 'Ustaz (peci putih, baju koko, sarung, kitab)', jacket: '#f4f1e8', jacket2: '#ddd6c4', armCol: '#ece7da', legCol: '#4a5a44', shoeCol: '#2a2620',
+    hat: 'peci', hatCol: '#f4f1e8', beard: '#2a211c', details: ['buttons', 'pocket'], btn: '#8a7a5e',
+    skirt: '#3e6b4a', skirtPattern: ['plaid', '#d8e0c0'], skirtHemCol: '#2f5238', book: '#1f6b4a', at: 0.9 },
 };
 const gltf = await new GLTFLoader().loadAsync(url);
 const CLIPS = Object.fromEntries(gltf.animations.map(a => [a.name, a]));
@@ -201,7 +232,7 @@ const wp = (o) => o.getWorldPosition(new THREE.Vector3());
 function seg(a, b, r, mat, segs = 8) { const d = b.clone().sub(a), L = d.length(); const g = new THREE.CylinderGeometry(r, r, L, segs); g.translate(0, L / 2, 0);
   const m = mesh(g, mat); m.position.copy(a); m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); return m; }
 function build(o, pos = new THREE.Vector3(), ry = 0) {
-  const root = SkeletonUtils.clone(gltf.scene); root.position.copy(pos); root.rotation.y = ry; scene.add(root);
+  const root = SkeletonUtils.clone(gltf.scene); root.position.copy(pos); root.rotation.y = ry; if (o.scale) root.scale.setScalar(o.scale); scene.add(root);   // o.scale: anak/bayi lebih kecil
   root.traverse(c => { if (c.isMesh || c.isSkinnedMesh) c.visible = false; });
   root.updateMatrixWorld(true);
   const B = n => bone(root, n), P = n => wp(B(n));
@@ -359,11 +390,13 @@ function build(o, pos = new THREE.Vector3(), ry = 0) {
   if (o.skirt) { // long skirt (rok panjang): flared lathe from the waist to above the ankles, over the stick legs.
     // Selectable piece: o.skirt = true | colour, o.skirtCol, o.skirtHemCol. Suits standing/idle/small steps; a wide stride pokes through.
     const baseR = RK ? BWK : 0.45, skCol = typeof o.skirt === 'string' ? o.skirt : (o.skirtCol || '#1c1c20');
-    const skm = RK ? toon(skCol, { rim: 0.2, kick: 0, flat2: true, side: THREE.DoubleSide }) : toon(skCol, { rim: 0.4, side: THREE.DoubleSide });
-    const profS = [[0.36, -0.01], [0.365, -0.14], [0.385, -0.34], [0.41, -0.6], [0.435, -0.79]].map(([r2, y]) => new THREE.Vector2(r2 * baseR, y));
+    const skMap = o.skirtPattern ? patTex(o.skirtPattern[0], skCol, o.skirtPattern[1]) : null;   // sarung kotak: skirt + skirtPattern:['plaid', c2]
+    const skm = RK ? toon(skMap ? '#ffffff' : skCol, { rim: 0.2, kick: 0, flat2: true, side: THREE.DoubleSide, map: skMap }) : toon(skCol, { rim: 0.4, side: THREE.DoubleSide });
+    const skL = o.skirtLen || 1;   // skirtLen < 1: rok/gaun lebih pendek (anak)
+    const profS = [[0.36, -0.01], [0.365, -0.14], [0.385, -0.34], [0.41, -0.6], [0.435, -0.79]].map(([r2, y]) => new THREE.Vector2(r2 * baseR, y * skL));
     const skirt = mesh(new THREE.LatheGeometry(profS, 36), skm, { ink: RK ? 0.008 : 0.004 }); skirt.scale.z = 0.78; torso.add(skirt);
     const hem = mesh(new THREE.CylinderGeometry(0.437 * baseR, 0.44 * baseR, 0.035, 36, 1, true), RK ? toon(o.skirtHemCol || o.jacket2 || skCol, { rim: 0.2, kick: 0, flat2: true, side: THREE.DoubleSide }) : toon(o.skirtHemCol || o.jacket2 || skCol, { rim: 0.4, side: THREE.DoubleSide }), { cast: false });
-    hem.scale.z = 0.78; hem.position.y = -0.775; torso.add(hem); }
+    hem.scale.z = 0.78; hem.position.y = -0.775 * skL; torso.add(hem); }
   B('Spine1').attach(torso);
   if (RK) { const limbG = new THREE.Group(); scene.add(limbG);
     for (const d of dyn) { const s2 = d.side === 'Left' ? 1 : -1, a = new THREE.Object3D();
@@ -376,7 +409,7 @@ function build(o, pos = new THREE.Vector3(), ry = 0) {
   let hm;
   if (o.head === 'box') { hm = mesh(new RoundedBoxGeometry(r * 1.9, r * 1.75, r * 1.7, 4, 0.07), headMat()); head.add(hm); head.add(decal(r * 0.85, faceTex(o.face), 1, r * 1.6)); }
   else { const light = !!o.headCol; hm = mesh(shapeHead(new THREE.SphereGeometry(r, 56, 40), r, RK ? o.headShape : null), headMat({ gloss: o.flatHead ? 0 : o.gloss, base: o.headCol, shade: light ? 1 : 0, flat: o.flatHead, gain: o.headGain, ell: ({ rround: [1.02, 0.98, 0.98], rick: [0.93, 1.08, 0.95], rickw: [0.98, 1.03, 0.96], egg: [0.98, 1.04, 0.99], wide: [1.05, 0.98, 1.0], potato: [1.02, 1.02, 1.0] })[o.headShape] })); if (light) { if (RK && o.inkPx) hm.add(new THREE.Mesh(hm.geometry, inkPx(o.inkPx))); else if (RK && o.headInkClean) hm.add(new THREE.Mesh(hm.geometry, inkClean(o.headInk))); else ink(hm, RK ? (o.headInk ?? 0.075) : 0.006); } if (RK && o.headTall) hm.scale.y = o.headTall; head.add(hm); var faceMesh = decal(r, faceTex(o.face, light), o.glow || 1, 0, RK ? (o.headShape || null) : undefined); head.add(faceMesh); if (o.head === 'egg') head.scale.set(0.9, 1.16, 0.94); }
-  if (o.beard) { const bm = RK ? cloth(o.beard, { map: ribTex, ao: 0.75 }) : toon(o.beard, { rim: 0.5 }); const bd = mesh(new THREE.SphereGeometry(r * 0.62, 24, 16, 0, Math.PI * 2, Math.PI * 0.35, Math.PI * 0.65), bm, { ink: RK ? 0.012 : 0.004 }); bd.scale.set(RK ? 0.42 : 1.0, RK ? 0.6 : 1.25, 0.6); bd.position.set(0, -r * (RK ? 0.72 : 0.42), r * (RK ? 0.62 : 0.62)); head.add(bd);
+  if (o.beard) { const bm = RK ? cloth(o.beard, { map: ribTex, ao: 0.75 }) : toon(o.beard, { rim: 0.5 }); const bd = mesh(new THREE.SphereGeometry(r * 0.62, 24, 16, 0, Math.PI * 2, Math.PI * 0.35, Math.PI * 0.65), bm, { ink: RK ? 0.012 : 0.004 }); bd.scale.set(RK ? 0.58 : 1.0, RK ? 0.78 : 1.25, 0.62); bd.position.set(0, -r * (RK ? 0.72 : 0.42), r * (RK ? 0.62 : 0.62)); head.add(bd);
     const ms = mesh(new THREE.TorusGeometry(r * 0.28, 0.022, 6, 16, Math.PI), bm); ms.position.set(0, -r * 0.22, r * 0.93); ms.rotation.z = Math.PI; if (!RK) head.add(ms); }
   if (o.glasses) { const gm = toon('#141216', { rim: 0.6 }); for (const sd of [-1, 1]) { const ring = mesh(new THREE.TorusGeometry(r * (RK ? 0.3 : 0.2), RK ? 0.022 : 0.008, 8, 32), gm, { cast: false }); const a = sd * (RK ? 0.46 : 0.25); ring.position.set(Math.sin(a) * r * 1.03, RK ? -r * 0.02 : 0.0, Math.cos(a) * r * 1.03); ring.rotation.y = a; head.add(ring); }
     const br = mesh(new THREE.CylinderGeometry(RK ? 0.016 : 0.008, RK ? 0.016 : 0.008, r * 0.18, 6), gm, { cast: false }); br.rotation.z = Math.PI / 2; br.position.set(0, RK ? r * 0.02 : 0.01, r * 1.04); head.add(br); }
@@ -385,9 +418,19 @@ function build(o, pos = new THREE.Vector3(), ry = 0) {
 
   if (o.hair) { // simple hair cap: o.hair = 'short' | 'bun', o.hairCol
     const hmHair = RK ? toon(o.hairCol || '#241a16', { rim: 0.2, kick: 0, flat2: true, side: THREE.DoubleSide }) : toon(o.hairCol || '#241a16', { rim: 0.5, side: THREE.DoubleSide });
-    const capH = mesh(new THREE.SphereGeometry(r * 1.05, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.58), hmHair, { ink: RK ? 0.008 : 0.004 });
-    capH.scale.set(1.02, 1.0, 1.02); capH.position.set(0, r * 0.1, -r * 0.1); capH.rotation.x = -0.22; head.add(capH);
-    if (o.hair === 'bun') { const bun = mesh(new THREE.SphereGeometry(r * 0.34, 18, 14), hmHair, { ink: RK ? 0.006 : 0.004 }); bun.position.set(0, r * 0.82, -r * 0.78); head.add(bun); } }
+    if (o.hair !== 'tuft') { const capH = mesh(new THREE.SphereGeometry(r * 1.05, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.58), hmHair, { ink: RK ? 0.008 : 0.004 });
+    capH.scale.set(1.02, 1.0, 1.02); capH.position.set(0, r * 0.1, -r * 0.1); capH.rotation.x = -0.22; head.add(capH); }
+    if (o.hair === 'bun') { const bun = mesh(new THREE.SphereGeometry(r * 0.34, 18, 14), hmHair, { ink: RK ? 0.006 : 0.004 }); bun.position.set(0, r * 0.82, -r * 0.78); head.add(bun); }
+    if (o.hair === 'long') { const back = mesh(new THREE.SphereGeometry(r * 1.08, 32, 20, Math.PI / 2 + 0.85, Math.PI * 2 - 1.7, 0, Math.PI * 0.92), hmHair, { ink: RK ? 0.008 : 0.004 });
+      back.scale.set(1.02, 1.45, 1.02); back.position.set(0, -r * 0.35, -r * 0.12); head.add(back);   // rambut jatuh ke punggung
+      for (const sd of [-1, 1]) { const lock = mesh(new THREE.CapsuleGeometry(r * 0.16, r * 0.85, 6, 12), hmHair, { ink: RK ? 0.005 : 0.003 });
+        lock.position.set(sd * r * 0.92, -r * 0.55, r * 0.18); head.add(lock); } }
+    if (o.hair === 'pigtails') for (const sd of [-1, 1]) { const tie = mesh(new THREE.SphereGeometry(r * 0.15, 12, 10), toon('#c8352f', { rim: 0.15, kick: 0, flat2: true }), { cast: false });
+        tie.position.set(sd * r * 0.88, r * 0.42, -r * 0.05); head.add(tie);
+        const pig = mesh(new THREE.CapsuleGeometry(r * 0.24, r * 0.62, 6, 14), hmHair, { ink: RK ? 0.006 : 0.003 });
+        pig.position.set(sd * r * 1.08, -r * 0.12, -r * 0.05); pig.rotation.z = sd * 0.35; head.add(pig); }
+    if (o.hair === 'tuft') { const tuft = mesh(new THREE.TorusGeometry(r * 0.2, r * 0.07, 8, 18, Math.PI * 1.3), hmHair, { ink: RK ? 0.004 : 0.003 });
+      tuft.position.set(0, r * 1.02, r * 0.1); tuft.rotation.z = 0.5; head.add(tuft); } }
   if (o.hijab) { // hijab: shell over the head with a face opening + frame ring + shoulder drape. Selectable piece:
     // o.hijab = true | colour, o.hijabCol. Combine freely with pattern:['batik', c2], o.skirt and o.book (see PRESETS.buGuru).
     const hjCol = typeof o.hijab === 'string' ? o.hijab : (o.hijabCol || '#18181b');
@@ -425,6 +468,10 @@ function build(o, pos = new THREE.Vector3(), ry = 0) {
       const top = mesh(new THREE.SphereGeometry(r * 1.02, 24, 8, 0, Math.PI * 2, 0, Math.PI * 0.18), hm2); top.position.y = r * 0.82 - r * 1.02 * Math.cos(Math.PI * 0.18) + r * 0.05; head.add(top);
       const vis = mesh(new THREE.CylinderGeometry(r * 0.75, r * 0.75, 0.012, 20, 1, false, -Math.PI / 2, Math.PI), hm2, { ink: 0.003 }); vis.position.set(0, r * 0.4, r * 0.62); vis.rotation.x = 0.12; head.add(vis);
       const star = mesh(new THREE.CylinderGeometry(r * 0.11, r * 0.11, 0.008, 5), toon('#d3262c', { rim: 0 }), { cast: false }); star.rotation.x = Math.PI / 2; star.position.set(0, r * 0.66, r * 1.04); head.add(star); }
+    if (o.hat === 'peci') { const peci = mesh(new THREE.CylinderGeometry(r * 0.88, r * 0.99, r * 0.62, 28), hm2, { ink: 0.005 });   // songkok/peci beludru
+      peci.scale.z = 1.12; peci.position.set(0, r * 0.78, -r * 0.04); peci.rotation.x = -0.05; head.add(peci);
+      const topPc = mesh(new THREE.SphereGeometry(r * 0.88, 28, 10, 0, Math.PI * 2, 0, Math.PI * 0.22), hm2); topPc.scale.z = 1.12;
+      topPc.position.set(0, r * 1.07 - r * 0.88 * Math.cos(Math.PI * 0.22), -r * 0.04); head.add(topPc); }
     if (o.hat === 'chef') { const band = mesh(new THREE.CylinderGeometry(r * 0.98, r * 1.02, r * 0.42, 28), hm2, { ink: 0.005 }); band.position.y = r * 0.72; head.add(band);
       for (const [px, py, pz, pr] of [[0, 1.18, 0, 0.72], [-0.45, 1.05, 0.1, 0.52], [0.45, 1.05, 0.1, 0.52], [0, 1.08, -0.42, 0.55], [0, 1.1, 0.42, 0.5]]) {
         const puff = mesh(new THREE.SphereGeometry(r * pr, 20, 14), hm2, { ink: 0.005 }); puff.position.set(r * px, r * py, r * pz); puff.scale.y = 0.82; head.add(puff); } }
@@ -460,7 +507,7 @@ function build(o, pos = new THREE.Vector3(), ry = 0) {
     B(sd + 'Hand').attach(bk); bookGroup = bk; }
 
   let propGroup = null;
-  if (o.prop) { // hand prop rigid on the hand bone: o.prop = baton|hoe|net|ladle|phone|flashlight|hose|rifle|bowl, o.propHand
+  if (o.prop) { // hand prop rigid on the hand bone: o.prop = baton|hoe|net|ladle|phone|flashlight|hose|rifle|bowl|cane|bag|clipboard|ball|bottle, o.propHand
     const sd = o.propHand === 'Left' ? 'Left' : 'Right', pg = new THREE.Group();
     const M = (c) => RK ? toon(c, { rim: 0.2, kick: 0, flat2: true }) : toon(c, { rim: 0.5 });
     const add = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry2 = 0, rz = 0) => { const m = mesh(geo, mat, { ink: 0.003 }); m.position.set(x, y, z); m.rotation.set(rx, ry2, rz); pg.add(m); return m; };
@@ -488,6 +535,21 @@ function build(o, pos = new THREE.Vector3(), ry = 0) {
       add(new THREE.TorusGeometry(0.132, 0.012, 8, 28), M('#2e7d5b'), 0, 0.055, 0.1, Math.PI / 2);
       for (const [bx, bz] of [[-0.05, 0.08], [0.04, 0.13], [0.0, 0.05]]) add(new THREE.SphereGeometry(0.037, 12, 10), M('#b08968'), bx, 0.07, bz);
       add(new THREE.CylinderGeometry(0.008, 0.008, 0.2, 6), M('#c8d2d8'), 0.1, 0.12, 0.12, 0, 0, -0.7); }
+    if (o.prop === 'cane') { add(new THREE.CylinderGeometry(0.016, 0.018, 1.0, 8), M('#7a5230'), 0.42, 0.05, 0.06, 0, 0, Math.PI / 2 - 0.08);
+      add(new THREE.TorusGeometry(0.07, 0.016, 8, 18, Math.PI), M('#7a5230'), -0.1, 0.05, 0.04, 0, 0, -Math.PI / 2 + 0.4); }
+    if (o.prop === 'bag') { add(new RoundedBoxGeometry(0.34, 0.4, 0.16, 2, 0.03), M(o.propCol || '#e8c53a'), 0.1, -0.3, 0.24);
+      add(new THREE.TorusGeometry(0.11, 0.014, 8, 20, Math.PI), M('#8a6a2a'), 0.1, -0.1, 0.24);
+      add(new THREE.SphereGeometry(0.075, 12, 10), M('#7dba4a'), 0.02, -0.06, 0.24); add(new THREE.SphereGeometry(0.065, 12, 10), M('#e87a3a'), 0.18, -0.07, 0.26); }
+    if (o.prop === 'clipboard') { add(new RoundedBoxGeometry(0.3, 0.42, 0.02, 2, 0.01), M('#8a6238'), 0, 0.08, 0.09, -0.18);
+      add(new THREE.BoxGeometry(0.26, 0.36, 0.008), M('#f7f5ee'), 0, 0.075, 0.105, -0.18);
+      add(new THREE.BoxGeometry(0.12, 0.035, 0.02), M('#c8d2d8'), 0, 0.27, 0.085, -0.18);
+      for (let k = 0; k < 4; k++) add(new THREE.BoxGeometry(0.19 - (k % 2) * 0.05, 0.014, 0.004), M('#5a6a72'), -0.015, 0.18 - k * 0.07, 0.112 - k * 0.012, -0.18); }
+    if (o.prop === 'ball') { const bl = add(new THREE.SphereGeometry(0.16, 24, 18), M('#f7f5ee'), 0, -0.05, 0.14);
+      for (const [bx, by, bz] of [[0, 0.1, 0.14], [-0.13, -0.08, 0.08], [0.13, -0.08, 0.08]]) add(new THREE.SphereGeometry(0.055, 10, 8), M('#26303a'), bx, by - 0.05, bz + 0.05).scale.z = 0.45; }
+    if (o.prop === 'bottle') { add(new THREE.CylinderGeometry(0.055, 0.06, 0.22, 16), M('#eef6f8'), 0, 0.05, 0.06, 0.5);
+      add(new THREE.CylinderGeometry(0.048, 0.052, 0.15, 16), M('#f7ecd2'), 0, 0.035, 0.075, 0.5);
+      add(new THREE.ConeGeometry(0.032, 0.09, 14), M('#f2b8c6'), 0, 0.19, 0.01, 0.5);
+      add(new THREE.CylinderGeometry(0.062, 0.062, 0.035, 16), M('#7ec8c0'), 0, 0.145, 0.03, 0.5); }
     root.updateMatrixWorld(true);
     const palm2 = P(sd + 'Hand').lerp(P(sd + 'HandMiddle1'), 0.6), fwd2 = V(0, 0, 1).applyQuaternion(root.quaternion);
     pg.position.copy(palm2).addScaledVector(fwd2, 0.04); pg.quaternion.copy(root.quaternion);
