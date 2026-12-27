@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Kenapa Ayah Selalu Berhenti di Parit Ini?</title>
+<style>html,body{margin:0;background:#2a2438;overflow:hidden}canvas{display:block}
+#cap{position:fixed;left:0;right:0;bottom:9%;text-align:center;font-family:Arial,Helvetica,sans-serif;
+ font-weight:900;text-transform:uppercase;letter-spacing:.5px;pointer-events:none;padding:0 6%}
+#cap span{color:#fff;-webkit-text-stroke:3px #1a0f0a;text-shadow:0 3px 0 #1a0f0a,0 0 14px rgba(0,0,0,.55)}
+#cap span.on{color:#ffd23e}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+<body><div id="cap"></div><script type="module">
+// Cerita pendek vertikal: "Kenapa Ayah Selalu Berhenti di Parit Ini?"
+// Aset: preset ayah/anakLaki/ibuWarung + kampung senja + rumahPanggung + warung + parit.
+// Deterministik: window.seek(t) menggambar frame persis di waktu t (subtitle kata per kata ikut).
+import * as THREE from 'three';
+import { makeStickRig } from './stickrig.js';
+import { buildKampung, roadX } from './kampung.js';
+import { rumahPanggung, warung, pagarBambu } from './bangunan.js';
+const TL = {"total": 58.332, "lines": [{"start": 0.339, "dur": 4.495, "words": [{"w": "Setiap", "t": 0.339, "d": 0.572}, {"w": "pulang", "t": 0.911, "d": 0.572}, {"w": "ayah", "t": 1.483, "d": 0.408}, {"w": "selalu", "t": 1.892, "d": 0.572}, {"w": "berhenti", "t": 2.464, "d": 0.736}, {"w": "di", "t": 3.199, "d": 0.245}, {"w": "parit", "t": 3.445, "d": 0.491}, {"w": "ini", "t": 3.935, "d": 0.327}, {"w": "Selalu", "t": 4.262, "d": 0.572}]}, {"start": 5.156, "dur": 3.214, "words": [{"w": "Padahal", "t": 5.156, "d": 0.536}, {"w": "rumah", "t": 5.692, "d": 0.402}, {"w": "kami", "t": 6.093, "d": 0.335}, {"w": "tinggal", "t": 6.428, "d": 0.536}, {"w": "sepuluh", "t": 6.964, "d": 0.536}, {"w": "langkah", "t": 7.499, "d": 0.536}, {"w": "lagi", "t": 8.035, "d": 0.335}]}, {"start": 8.692, "dur": 4.576, "words": [{"w": "Aku", "t": 8.692, "d": 0.398}, {"w": "tanya", "t": 9.09, "d": 0.597}, {"w": "Yah", "t": 9.686, "d": 0.398}, {"w": "lihat", "t": 10.084, "d": 0.597}, {"w": "apa", "t": 10.681, "d": 0.398}, {"w": "sih?", "t": 11.079, "d": 0.497}, {"w": "Ayah", "t": 11.576, "d": 0.497}, {"w": "cuma", "t": 12.074, "d": 0.497}, {"w": "senyum", "t": 12.571, "d": 0.697}]}, {"start": 13.59, "dur": 3.681, "words": [{"w": "Tangannya", "t": 13.59, "d": 0.658}, {"w": "menunjuk", "t": 14.247, "d": 0.592}, {"w": "air", "t": 14.839, "d": 0.263}, {"w": "yang", "t": 15.102, "d": 0.329}, {"w": "berkilau", "t": 15.431, "d": 0.592}, {"w": "kena", "t": 16.022, "d": 0.329}, {"w": "matahari", "t": 16.351, "d": 0.592}, {"w": "sore", "t": 16.942, "d": 0.329}]}, {"start": 17.593, "dur": 4.922, "words": [{"w": "Kata", "t": 17.593, "d": 0.373}, {"w": "Ibu", "t": 17.966, "d": 0.298}, {"w": "Warung", "t": 18.264, "d": 0.522}, {"w": "dulu", "t": 18.786, "d": 0.373}, {"w": "ayah", "t": 19.159, "d": 0.373}, {"w": "kecil", "t": 19.532, "d": 0.447}, {"w": "sering", "t": 19.98, "d": 0.522}, {"w": "main", "t": 20.502, "d": 0.373}, {"w": "perahu", "t": 20.875, "d": 0.522}, {"w": "kertas", "t": 21.397, "d": 0.522}, {"w": "di", "t": 21.919, "d": 0.224}, {"w": "sini", "t": 22.142, "d": 0.373}]}, {"start": 22.837, "dur": 5.878, "words": [{"w": "Setiap", "t": 22.837, "d": 0.564}, {"w": "sore", "t": 23.401, "d": 0.403}, {"w": "sebelum", "t": 23.803, "d": 0.644}, {"w": "azan", "t": 24.447, "d": 0.403}, {"w": "mereka", "t": 24.85, "d": 0.564}, {"w": "balapan", "t": 25.414, "d": 0.644}, {"w": "perahu", "t": 26.058, "d": 0.564}, {"w": "sampai", "t": 26.622, "d": 0.564}, {"w": "jembatan", "t": 27.186, "d": 0.725}, {"w": "papan", "t": 27.91, "d": 0.483}, {"w": "itu", "t": 28.393, "d": 0.322}]}, {"start": 29.037, "dur": 4.068, "words": [{"w": "Air", "t": 29.037, "d": 0.339}, {"w": "paritnya", "t": 29.376, "d": 0.763}, {"w": "jernih", "t": 30.139, "d": 0.593}, {"w": "ikannya", "t": 30.732, "d": 0.678}, {"w": "kecil-kecil", "t": 31.41, "d": 1.017}, {"w": "katanya", "t": 32.427, "d": 0.678}]}, {"start": 33.427, "dur": 4.271, "words": [{"w": "Sekarang", "t": 33.427, "d": 0.699}, {"w": "paritnya", "t": 34.126, "d": 0.699}, {"w": "masih", "t": 34.825, "d": 0.466}, {"w": "sama", "t": 35.291, "d": 0.388}, {"w": "tapi", "t": 35.679, "d": 0.388}, {"w": "ayah", "t": 36.068, "d": 0.388}, {"w": "sudah", "t": 36.456, "d": 0.466}, {"w": "jadi", "t": 36.922, "d": 0.388}, {"w": "ayah", "t": 37.31, "d": 0.388}]}, {"start": 38.02, "dur": 3.783, "words": [{"w": "Ternyata", "t": 38.02, "d": 0.587}, {"w": "orang", "t": 38.608, "d": 0.392}, {"w": "dewasa", "t": 38.998, "d": 0.457}, {"w": "juga", "t": 39.455, "d": 0.326}, {"w": "punya", "t": 39.781, "d": 0.392}, {"w": "tempat", "t": 40.173, "d": 0.457}, {"w": "pulang", "t": 40.63, "d": 0.457}, {"w": "yang", "t": 41.086, "d": 0.326}, {"w": "kecil", "t": 41.412, "d": 0.392}]}, {"start": 42.125, "dur": 4.759, "words": [{"w": "Sebentar", "t": 42.125, "d": 0.779}, {"w": "saja", "t": 42.904, "d": 0.433}, {"w": "Lima", "t": 43.337, "d": 0.433}, {"w": "menit", "t": 43.769, "d": 0.519}, {"w": "Lalu", "t": 44.289, "d": 0.433}, {"w": "jalan", "t": 44.721, "d": 0.519}, {"w": "lagi", "t": 45.241, "d": 0.433}, {"w": "seperti", "t": 45.673, "d": 0.692}, {"w": "biasa", "t": 46.365, "d": 0.519}]}, {"start": 47.207, "dur": 2.664, "words": [{"w": "Bukan", "t": 47.207, "d": 0.516}, {"w": "rumahnya", "t": 47.723, "d": 0.774}, {"w": "Tapi", "t": 48.496, "d": 0.43}, {"w": "ingatannya", "t": 48.925, "d": 0.946}]}, {"start": 50.193, "dur": 4.149, "words": [{"w": "Besok", "t": 50.193, "d": 0.429}, {"w": "kalau", "t": 50.622, "d": 0.429}, {"w": "lewat", "t": 51.052, "d": 0.429}, {"w": "sini", "t": 51.481, "d": 0.358}, {"w": "lagi", "t": 51.839, "d": 0.358}, {"w": "aku", "t": 52.197, "d": 0.286}, {"w": "yang", "t": 52.482, "d": 0.358}, {"w": "akan", "t": 52.84, "d": 0.358}, {"w": "berhenti", "t": 53.197, "d": 0.644}, {"w": "duluan", "t": 53.842, "d": 0.501}]}, {"start": 54.664, "dur": 2.99, "words": [{"w": "Karena", "t": 54.664, "d": 0.634}, {"w": "sekarang", "t": 55.298, "d": 0.815}, {"w": "ini", "t": 56.114, "d": 0.363}, {"w": "juga", "t": 56.476, "d": 0.453}, {"w": "paritku", "t": 56.93, "d": 0.725}]}]};
+const Q = new URLSearchParams(location.search);
+const WW = +(Q.get('w') || 720), HH = +(Q.get('h') || 1280);
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+const renderer = new THREE.WebGLRenderer({ antialias:false, preserveDrawingBuffer:true });
+renderer.setSize(WW,HH,false); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+document.body.appendChild(renderer.domElement);
+document.getElementById('cap').style.fontSize = Math.round(WW*0.074)+'px';
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(46, WW/HH, 0.03, 400);
+const kampung = buildKampung(scene,{grass:2000});
+const rumah = rumahPanggung(); rumah.position.set(-4.9,0,-9.2); rumah.rotation.y = 0.28; scene.add(rumah);
+const wrg = warung(); wrg.position.set(-3.9,0,-3.1); wrg.rotation.y = 0.42; scene.add(wrg);
+const pagar = pagarBambu({len:5}); pagar.position.set(-4.6,0,3.4); pagar.rotation.y = 0.5; scene.add(pagar);
+const SR = await makeStickRig(scene, './assets/rigs/Xbot.glb'); SR.setInkRes(WW,HH);
+const ayah = SR.build({ ...SR.PRESETS.ayah }, V(-0.9,0,-5), 0.2);
+const anak = SR.build({ ...SR.PRESETS.anakLaki }, V(0.15,0,-5.6), 0.2);
+const ibu  = SR.build({ ...SR.PRESETS.ibuWarung }, V(-2.05,0,-0.75), 0.55);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), ss=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const lerp=(a,b,k)=>a+(b-a)*k;
+// jalur jalan: [t, x, z, ry] — ayah & anak jalan di jalan tanah lalu berhenti di tepi parit
+const PATH_A = [[0,-0.9,-5,0.15],[5.2,0.4,-1.2,0.5],[8.6,1.75,1.15,1.15],[58.4,1.75,1.15,1.15]];
+const PATH_N = [[0,0.15,-5.6,0.15],[5.2,1.25,-1.8,0.55],[8.6,2.45,0.55,1.25],[50,2.45,0.55,1.25],[54,2.9,1.5,1.35],[58.4,2.9,1.5,1.35]];
+function place(c, path, t, phase){
+  let i=0; while(i<path.length-2 && t>path[i+1][0]) i++;
+  const a=path[i], b=path[i+1], k=ss((t-a[0])/(b[0]-a[0]));
+  const x=lerp(a[1],b[1],k), z=lerp(a[2],b[2],k);
+  const moving = Math.hypot(b[1]-a[1], b[2]-a[2])>0.05 && t>a[0] && t<b[0];
+  c.root.position.set(x,0,z); c.root.rotation.y = lerp(a[3],b[3],k);
+  SR.clipAt(c, moving?'walk':'idle', phase + (moving? t*1.15 : t%2.4)); SR.updateLimbs(c);
+}
+// bidikan kamera per adegan: [t0, posA, posB, lookA, lookB]
+const SHOTS = [
+ [0,    [0.6,3.4,13.5],[0.4,2.9,11.6],[0,1.5,-6],[0.2,1.3,-5]],          // establish kampung senja
+ [8.6,  [5.6,1.7,5.6],[5.0,1.55,4.9],[2.0,1.0,0.9],[2.1,0.95,0.9]],      // ayah+anak berhenti di parit
+ [13.6, [6.3,1.15,3.4],[5.9,1.0,3.1],[2.6,0.55,1.2],[2.7,0.5,1.2]],      // close air parit berkilau
+ [17.6, [-0.1,1.9,3.1],[-0.4,1.75,2.4],[-2.3,1.25,-1.2],[-2.35,1.2,-1.2]], // ibu warung bercerita
+ [29.0, [4.9,2.2,6.4],[4.5,2.0,5.7],[-1.6,1.6,-5.5],[-1.8,1.7,-6]],      // rumah panggung + warung
+ [38.0, [5.4,1.5,4.6],[5.0,1.42,4.15],[2.05,1.05,0.85],[2.1,1.05,0.85]], // berdua menatap senja/parit
+ [50.2, [1.2,2.6,12.6],[0.9,3.1,14.2],[0.4,1.5,-4],[0.2,1.7,-5]],        // pull-back penutup
+];
+const capEl = document.getElementById('cap');
+let lastCap = '';
+function caption(t){
+  let html='';
+  for(const L of TL.lines){
+    if(t < L.start-0.05 || t > L.start+L.dur+0.25) continue;
+    let wi = L.words.findIndex(w => t < w.t+w.d); if(wi<0) wi = L.words.length-1;
+    const chunk = Math.floor(wi/4)*4;
+    html = L.words.slice(chunk,chunk+4).map((w,j)=>`<span class="${chunk+j===wi?'on':''}">${w.w}</span>`).join(' ');
+    break;
+  }
+  if(html!==lastCap){ capEl.innerHTML=html; lastCap=html; }
+}
+window.seek = (t) => {
+  kampung.update(t);
+  if(rumah.userData.update) rumah.userData.update(t);
+  if(wrg.userData.update) wrg.userData.update(t);
+  place(ayah, PATH_A, t, 0.8); place(anak, PATH_N, t, 1.7);
+  const ibuClip = (t>17.6 && t<29) ? 'agree' : 'idle';
+  SR.clipAt(ibu, ibuClip, 0.5 + (t%2.4)); SR.updateLimbs(ibu);
+  let s = SHOTS[0]; for(const sh of SHOTS) if(t>=sh[0]) s=sh;
+  const k = ss(clamp((t-s[0])/7,0,1));
+  camera.position.set(lerp(s[1][0],s[2][0],k), lerp(s[1][1],s[2][1],k), lerp(s[1][2],s[2][2],k));
+  camera.lookAt(lerp(s[3][0],s[4][0],k), lerp(s[3][1],s[4][1],k), lerp(s[3][2],s[4][2],k));
+  caption(t);
+  renderer.render(scene, camera);
+};
+window.TOTAL = TL.total;
+window.seek(+(Q.get('t') || 2));
+window.ready = true;
+</script></body></html>
