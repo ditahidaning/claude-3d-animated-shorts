@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf8"><title>CC0 assets</title>
+<style>body{margin:0;background:#1a1420}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { loadCC0 } from './cc0.js';
+const q = new URLSearchParams(location.search), W = +q.get('w') || 2400, H = +q.get('h') || 1350;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(W, H); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace; document.body.append(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2a2135);
+scene.fog = new THREE.Fog(0x2a2135, 30, 70);
+const cam = new THREE.PerspectiveCamera(38, W / H, 0.1, 200);
+const sun = new THREE.DirectionalLight(0xffd9a0, 3); sun.position.set(8, 12, 6);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -16; sun.shadow.camera.right = 16; sun.shadow.camera.top = 16; sun.shadow.camera.bottom = -16;
+scene.add(sun, new THREE.HemisphereLight(0xbfd4ff, 0x4a3a28, 0.9));
+const ground = new THREE.Mesh(new THREE.CircleGeometry(30, 48),
+  new THREE.MeshStandardMaterial({ color: 0x3d5a34, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+function label(text, x, y, z) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 96;
+  const g = c.getContext('2d'); g.font = 'bold 44px sans-serif'; g.textAlign = 'center';
+  g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(56, 14, 400, 68);
+  g.fillStyle = '#fff'; g.fillText(text, 256, 62);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
+  sp.scale.set(3.2, 0.6, 1); sp.position.set(x, y, z); scene.add(sp);
+}
+const lib = await loadCC0();
+const cats = ['hewan', 'alam', 'bangunan', 'kendaraan', 'furnitur'];
+let row = 0;
+for (const cat of cats) {
+  const items = lib.byCategory(cat).filter(m => m.file.endsWith('.glb')).slice(0, 6);
+  for (let i = 0; i < items.length; i++) {
+    try {
+      const o = await lib.spawn(items[i], 0, cat === 'bangunan' ? 2.6 : 1.5);
+      o.position.set((i - (items.length - 1) / 2) * 4.2, 0, -row * 5.5);
+      scene.add(o);
+    } catch (e) { console.log('skip', items[i].file, e.message); }
+  }
+  label(cat.toUpperCase(), -14, 1.2, -row * 5.5); row++;
+}
+window.seek = t => {
+  const a = Math.sin(t * 0.25) * 0.12;
+  cam.position.set(Math.sin(a) * 34, 16, Math.cos(a) * 34 - 8);
+  cam.lookAt(0, 0.8, -10); renderer.render(scene, cam);
+};
+window.seek(2.5); window.ready = true;
+</script>

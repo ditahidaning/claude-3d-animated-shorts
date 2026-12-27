@@ -27,6 +27,7 @@ The look and the story formula follow the **RicksClips** YouTube channel ([@Rick
 | `engine/bangunan.js` | Village buildings: rumah panggung (stilt house), rumah tembok, pondok bambu (woven walls, thatch), warung (awning, stocked shelves, sign, lamp), musholla (tiered roof, crescent, bedug), pagar bambu, sumur (well + bucket), jemuran (swaying laundry), kandang ayam (coop + pecking chickens); `buildBangunan(scene)` + deterministic `update(t)` |
 | `engine/bangunan.html` | Labelled sunset preview of all nine buildings with cast for scale; `node engine/shoot-bangunan.cjs out.png [clip.mp4]` writes a 2400x1350 still and optional 5 s vertical clip |
 | `engine/keluarga.html` | Labelled group still of the 12 family/neighbourhood presets; `node engine/shoot-keluarga.cjs out.png` writes the PNG (2400x1320) |
+| `engine/cc0.js` + `engine/assets/cc0/` | CC0 asset library (60 files, ~21 MB): hewan/alam/bangunan/kendaraan/furnitur GLBs (mostly Quaternius, licence verified CC0 per model on Poly Pizza) + 6 Poly Haven CC0 textures; `manifest.json` + `CREDITS.md` per file, refetch with `python3 scripts/fetch-cc0-assets.py`; preview `engine/cc0.html`, still via `node engine/shoot-cc0.cjs out.png` |
 | `tools/` | ElevenLabs voice with word timings, tempo fit, word-by-word captions, contact sheets |
 | `upstream-2d/` | The original 2D skill, audio and scripts from mromidev (MIT), for reference |
 
