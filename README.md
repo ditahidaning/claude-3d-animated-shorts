@@ -16,10 +16,11 @@ The look and the story formula follow the **RicksClips** YouTube channel ([@Rick
 | Path | What it is |
 |---|---|
 | `SKILL.md` | The skill: pipeline, character rules, look values, QA |
-| `engine/stickrig.js` | Character builder on a Mixamo rig. Includes white flat-shaded heads with a brush outline in screen pixels, pear/bean bodies, outfits (hoodie, vest, polo, tunic), fabric patterns, ties and bow ties, hats, noodle limbs, mitten hands, IK and drawn faces |
+| `engine/stickrig.js` | Character builder on a Mixamo rig. Includes white flat-shaded heads with a brush outline in screen pixels, pear/bean bodies, outfits (hoodie, vest, polo, tunic), fabric patterns (incl. batik), ties and bow ties, hats, selectable pieces (hijab, long skirt, book) with a `PRESETS.buGuru` teacher preset, noodle limbs, mitten hands, IK and drawn faces |
 | `engine/main.js` | Scenes: the rail film, the office/home review page (`?viewer=1`), a 10 s office skit (`?viewer=1&skit=1`) and a Wild West chase test (`?chase=1&dur=10`) |
 | `engine/world.js`, `engine/post.js` | World and train builder; post chain with ACES grade, bloom, DOF, SMAA and n8ao ambient occlusion |
 | `engine/assets/props/` | Kenney Furniture Kit and KayKit Furniture Bits (both CC0), used for the office and home sets |
+| `engine/bu-guru.html` | Preview still of the buGuru preset in a classroom (`?variants=1` recolours the pieces three ways); `node engine/shoot-bu-guru.cjs out.png [variants]` writes the PNG |
 | `tools/` | ElevenLabs voice with word timings, tempo fit, word-by-word captions, contact sheets |
 | `upstream-2d/` | The original 2D skill, audio and scripts from mromidev (MIT), for reference |
 

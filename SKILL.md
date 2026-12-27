@@ -29,6 +29,8 @@ These values were approved line by line against reference frames.
 - **Outfits** (as `details`): `hoodie` (hood ring, kangaroo pocket that wraps the belly, drawstrings), `vest` pattern with `tie`, `vestBtn` and `hanky`, `polo` (collar, placket, logo, short sleeves), plus `buttons`, `belt`, `collar`, `tie`, `bow`.
 - **Limbs:** `noodle: true` makes each arm and leg one smooth curved tube through the joints. Use `limbK 0.6` (thin), dark `#3a2418` arms, `#2b2230` legs, and `mitten: true` for white mittens with a thumb and outline. Shoes are small and dark.
 - **Hats:** `cap` (`capBack` wears it backwards, brim hidden), `nonla` (rides high so the head never pokes through), `boonie`, `beret`, `pith`.
+- **Selectable pieces** (mix and recolour freely, each is one option on `SR.build({...})`): `hijab: true | colour` (shell + face frame + shoulder drape), `skirt: true | colour` (long skirt to above the ankles; standing/idle/small steps — a wide stride pokes through), `book: true | coverColour` with `bookHand: 'Left' | 'Right'` (rigid on the hand bone, exposed as `c.book` so a shot can re-aim the cover), and `pattern: ['batik', colour2]` (kawung-style petal motif on the blouse colour).
+- **Preset `SR.PRESETS.buGuru`:** a hijab-wearing teacher — black hijab, brown batik blouse, black long skirt, teal book in the left hand. Recolour by overriding pieces: `SR.build({ ...SR.PRESETS.buGuru, hijab: '#6e2434', jacket: '#1f5f5b', skirt: '#232c4a', book: '#d99a26' }, pos, ry)`. Preview stills: `engine/bu-guru.html` (add `?variants=1` for three colourways), rendered with `node engine/shoot-bu-guru.cjs out.png [variants]`.
 
 Review the cast on `viewer.html` before any render. You can orbit, zoom, change mood and pose, and send OK/fix notes.
 

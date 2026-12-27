@@ -1,0 +1,85 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Bu Guru — aset karakter</title>
+<style>html,body{margin:0;background:#f3e7d3}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+// Example still for the buGuru preset (hijab + batik blouse + long skirt + book).
+//   bu-guru.html              one teacher, portrait
+//   bu-guru.html?variants=1   the same pieces recoloured three ways
+// Render a PNG with: node shoot-bu-guru.cjs out.png [variants]
+import * as THREE from 'three';
+import { makeStickRig } from './stickrig.js';
+
+const Q = new URLSearchParams(location.search);
+const VARIANTS = Q.has('variants');
+const WW = +(Q.get('w') || (VARIANTS ? 1600 : 1080)), HH = +(Q.get('h') || (VARIANTS ? 1200 : 1350));
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(WW, HH, false); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#f3e7d3');
+const camera = new THREE.PerspectiveCamera(38, WW / HH, 0.03, 100);
+scene.add(new THREE.HemisphereLight('#fff4e0', '#b08a5e', 1.5));
+const sun = new THREE.DirectionalLight('#ffe3b3', 2.6);
+sun.position.set(-2.5, 3.6, 3.2); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02;
+scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight('#cfe4ff', 0.55); fill.position.set(2.5, 1.6, 3); scene.add(fill);
+
+// ---- simple classroom set: wall, floor, blackboard, rug ----
+const mat = (c, rough = 0.95) => new THREE.MeshStandardMaterial({ color: c, roughness: rough });
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(14, 6), mat('#f0dfc2')); wall.position.set(0, 3, -1.7); wall.receiveShadow = true; scene.add(wall);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 9), mat('#c99a63')); floor.rotation.x = -Math.PI / 2; floor.position.z = 1.5; floor.receiveShadow = true; scene.add(floor);
+for (let i = 0; i < 9; i++) { const seam = new THREE.Mesh(new THREE.BoxGeometry(14, 0.004, 0.015), mat('#a87c4c')); seam.position.set(0, 0.002, -1.4 + i * 0.62); scene.add(seam); }
+const rug = new THREE.Mesh(new THREE.CircleGeometry(1.15, 40), mat('#b5503c')); rug.rotation.x = -Math.PI / 2; rug.scale.y = 0.62; rug.position.set(0, 0.006, 0.25); rug.receiveShadow = true; scene.add(rug);
+const rugIn = new THREE.Mesh(new THREE.CircleGeometry(0.92, 40), mat('#e0a458')); rugIn.rotation.x = -Math.PI / 2; rugIn.scale.y = 0.62; rugIn.position.set(0, 0.009, 0.25); rugIn.receiveShadow = true; scene.add(rugIn);
+
+const boardTex = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = '#24584a'; g.fillRect(0, 0, 1024, 512);
+  for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.05})`; g.fillRect(Math.random() * 1024, Math.random() * 512, 26, 3); }
+  g.strokeStyle = 'rgba(255,255,255,0.85)'; g.fillStyle = 'rgba(255,255,255,0.92)'; g.lineWidth = 5; g.lineCap = 'round';
+  g.font = 'bold 74px Georgia, serif'; g.fillText('Selamat pagi!', 70, 130);
+  g.font = '52px Georgia, serif'; g.fillText('Hari ini kita belajar', 70, 225); g.fillText('membaca cerita.', 70, 300);
+  g.lineWidth = 4; g.beginPath(); g.moveTo(70, 350); g.lineTo(560, 350); g.stroke();
+  g.beginPath(); g.arc(845, 140, 52, 0, 7); g.stroke();                       // chalk sun
+  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.beginPath(); g.moveTo(845 + Math.cos(a) * 68, 140 + Math.sin(a) * 68); g.lineTo(845 + Math.cos(a) * 92, 140 + Math.sin(a) * 92); g.stroke(); }
+  g.strokeRect(760, 330, 150, 110); g.beginPath(); g.moveTo(745, 330); g.lineTo(835, 265); g.lineTo(925, 330); g.stroke();   // chalk house
+  g.strokeRect(815, 380, 42, 60);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
+const frame = new THREE.Mesh(new THREE.BoxGeometry(3.5, 1.85, 0.07), mat('#8a5a33', 0.8)); frame.position.set(0, 1.72, -1.66); frame.castShadow = true; scene.add(frame);
+const board = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 1.65), new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.9 })); board.position.set(0, 1.72, -1.615); scene.add(board);
+const tray = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.05, 0.14), mat('#8a5a33', 0.8)); tray.position.set(0, 0.78, -1.58); scene.add(tray);
+for (const [x, c] of [[-1.2, '#ffffff'], [-1.05, '#ffd166'], [1.25, '#e4572e']]) { const chalk = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.13, 8), mat(c, 0.7)); chalk.rotation.z = Math.PI / 2; chalk.position.set(x, 0.825, -1.56); scene.add(chalk); }
+
+// ---- cast: the preset, plus recoloured variants to show the pieces are selectable ----
+const SR = await makeStickRig(scene, './assets/rigs/Xbot.glb'); SR.setInkRes(WW, HH);
+const LOOKS = VARIANTS ? [
+  { ...SR.PRESETS.buGuru },
+  { ...SR.PRESETS.buGuru, hijab: '#6e2434', jacket: '#1f5f5b', jacket2: '#174743', pattern: ['batik', '#f0e2bd'], btn: '#f0e2bd', skirt: '#232c4a', book: '#d99a26' },
+  { ...SR.PRESETS.buGuru, hijab: '#e9dfc9', jacket: '#5b2a4a', jacket2: '#42203a', pattern: ['batik', '#f2c9d8'], btn: '#f2c9d8', skirt: '#4a3220', book: '#b23a2e' },
+] : [{ ...SR.PRESETS.buGuru }];
+
+LOOKS.forEach((look, i) => {
+  const x = VARIANTS ? (i - 1) * 1.18 : 0;
+  const c = SR.build(look, V(x, 0, 0), VARIANTS ? (i - 1) * -0.14 : 0.1);
+  c.root.scale.setScalar(0.8); c.root.rotation.order = 'YXZ'; c.root.updateMatrixWorld(true);
+  SR.clipAt(c, 'idle', 0.8);
+  // both hands hold the book in front of the waist
+  SR.limb(c, 'LeftArm', 'LeftForeArm', 'LeftHand', V(x + 0.09, 0.98, 0.42), V(1.3, -0.45, -0.25));
+  SR.limb(c, 'RightArm', 'RightForeArm', 'RightHand', V(x - 0.1, 0.89, 0.42), V(-1.3, -0.45, -0.25));
+  if (c.book) { // keep the cover facing the class instead of wherever the wrist ended up
+    const pq = new THREE.Quaternion(); c.book.parent.getWorldQuaternion(pq);
+    const want = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.08, VARIANTS ? (i - 1) * -0.14 : 0.1, -0.07));
+    c.book.quaternion.copy(pq.invert().multiply(want)); c.book.updateMatrixWorld(true); }
+  SR.rotWorld(c.bone('Head'), V(0, 1, 0), VARIANTS ? (i - 1) * 0.1 : -0.06);
+  SR.updateLimbs(c);
+});
+
+if (VARIANTS) { camera.position.set(0, 1.28, 5.4); camera.lookAt(0, 0.94, 0); }
+else { camera.position.set(0.62, 1.3, 4.35); camera.lookAt(0, 0.93, 0); }
+renderer.render(scene, camera);
+window.ready = true;
+</script></body></html>

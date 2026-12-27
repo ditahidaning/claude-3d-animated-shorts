@@ -31,7 +31,7 @@ function toon(color, o = {}) {
          outgoingLight += kCol * smoothstep(0.66, 0.72, fr) * smoothstep(0.1, 0.5, dot(nn, kDir)) * ${k.toFixed(2)}; }\n#include <opaque_fragment>`); };
   m.customProgramCacheKey = () => `t${r}${k}${!!o.flat}${!!o.map}${!!o.flat2}`; return m;
 }
-// o.pattern = [kind, colour2]: stripes | hstripes | pinstripe | plaid | dots | zigzag — full-colour tile over the shirt colour
+// o.pattern = [kind, colour2]: stripes | hstripes | pinstripe | plaid | dots | zigzag | batik — full-colour tile over the shirt colour
 const PATC = {};
 function patTex(kind, base, c2) { const key = kind + base + c2; if (PATC[key]) return PATC[key];
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, 256, 256); g.fillStyle = c2; g.strokeStyle = c2;
@@ -42,6 +42,11 @@ function patTex(kind, base, c2) { const key = kind + base + c2; if (PATC[key]) r
   else if (kind === 'plaid') { g.globalAlpha = 0.45; g.fillRect(0, 0, 80, 256); g.fillRect(0, 0, 256, 80); g.globalAlpha = 1; g.fillRect(150, 0, 14, 256); g.fillRect(0, 150, 256, 14); rep = [5, 4]; }
   else if (kind === 'dots') { for (const [x, y] of [[64, 64], [192, 192], [192, 64], [64, 192]]) { g.beginPath(); g.arc(x, y, 30, 0, 7); g.fill(); } rep = [4, 4]; }
   else if (kind === 'zigzag') { g.lineWidth = 34; g.beginPath(); g.moveTo(0, 150); for (let x = 0; x <= 256; x += 64) g.lineTo(x, x % 128 ? 80 : 170); g.stroke(); rep = [5, 4]; }
+  else if (kind === 'batik') { // kawung-ish: cream petal diamonds + dots on the blouse colour, tile wraps seamlessly
+    const petal = (cx, cy) => { g.fillStyle = c2; g.save(); g.translate(cx, cy); for (let k = 0; k < 4; k++) { g.rotate(Math.PI / 2); g.beginPath(); g.ellipse(0, -34, 17, 34, 0, 0, 7); g.fill(); } g.restore();
+      g.fillStyle = base; g.beginPath(); g.arc(cx, cy, 12, 0, 7); g.fill(); g.fillStyle = c2; g.beginPath(); g.arc(cx, cy, 5, 0, 7); g.fill(); };
+    for (const [x, y] of [[64, 64], [192, 192], [192, 64], [64, 192]]) petal(x, y);
+    g.globalAlpha = 0.55; for (const [x, y] of [[0, 0], [256, 0], [0, 256], [256, 256], [128, 128], [128, 0], [128, 256], [0, 128], [256, 128]]) { g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); } g.globalAlpha = 1; rep = [6, 5]; }
   if (kind === 'vest') { g.fillStyle = base; g.fillRect(0, 0, 256, 256); const V = (cx) => { // lapels (c2) then the white shirt V, tip at 52% height
       g.fillStyle = c2; g.beginPath(); g.moveTo(cx - 44, 0); g.lineTo(cx, 128); g.lineTo(cx + 44, 0); g.fill();
       g.fillStyle = '#f7f5f0'; g.beginPath(); g.moveTo(cx - 28, 0); g.lineTo(cx, 120); g.lineTo(cx + 28, 0); g.fill();
@@ -146,10 +151,24 @@ const ARMY = [
   { name: 'Lính Pháp (Điện Biên Phủ 1954)', short: 'Lính Pháp', clip: 'idle', at: 0.4, head: 'ball', jacket: '#ffffff', jacket2: '#6e6a44', camo: ['#b9b083', ['#6b6b3e', '#7c5a36', '#4f5a33'], 'lizard'], style: 'tunic', hat: 'beret', hatCol: '#8e1b22', boot: 'boot', shoe: '#2a221c', sole: '#111', belt: '#5a4a30', rifle: 'mas',
     face: g => { eyes(g, { px: 0, py: 0, lid: 0.35 }); smile(g, 30, 195); } },
   { name: 'Lính Trung Quốc (1979)', short: 'Lính TQ 1979', clip: 'sneak_pose', at: 0.3, head: 'ball', jacket: '#71774a', jacket2: '#5d623b', style: 'tunic', hat: 'cap79', hatCol: '#71774a', tabs: '#c3242b', boot: 'shoe', shoe: '#2e3524', sole: '#e8e2d2', belt: '#3d3a28', rifle: 'ak',
-    face: g => { eyes(g, { px: 0.4, py: 0.1, rx: 34, ry: 48 }); g.strokeStyle = WH; g.lineWidth = 15; g.beginPath(); g.moveTo(-30, 200); g.lineTo(30, 200); g.stroke(); } },
+    face: g => { eyes(g, { px: 0.4, py: 0.1, rx: 34, ry: 48 }); g.strokeStyle = WH; g.lineWidth = 19; g.beginPath(); g.moveTo(-30, 200); g.lineTo(30, 200); g.stroke(); } },
   { name: 'Dân công (nón lá, đòn gánh)', headCol: '#f6f2ea', short: 'Dân công', clip: 'walk', at: 0.2, head: 'ball', jacket: '#6b4a32', jacket2: '#553a27', style: 'tunic', civil: true, hat: 'nonla', hatCol: '#e3cf98', boot: 'sandal', shoe: '#1c1a17', sole: '#1c1a17', belt: '#553a27', pole: true,
     face: g => { eyes(g, { px: 0, py: 0.1 }); smile(g, 36); } },
 ];
+// Character presets built from selectable pieces (mix and recolour freely):
+//   SR.build({ ...SR.PRESETS.buGuru, hijab: '#5b2333', jacket: '#274156', pattern: ['batik', '#d9c9a3'] }, pos, ry)
+// buGuru = hijab + batik blouse + long skirt + book in the left hand. Face is drawn light because
+// faceTex inverts it on a white head; swap in a FACES texture (main.js face()) for moods.
+const PRESETS = {
+  buGuru: { name: 'Bu Guru (hijab, blus batik, rok panjang, pegang buku)', rick: true, headCol: '#ffffff', headR: 0.3, bodyW: 0.82,
+    headInk: 0.004, headInkClean: true, inkPx: 4.5, headLift: 0.78, headFwd: 0.55, flatHead: true, bodyInk: 0.02,
+    headShape: 'rround', roundBottom: true, limbK: 0.6, head: 'ball', style: 'tunic', flatCloth: true, noodle: true, mitten: true,
+    jacket: '#5a3a26', jacket2: '#3d2718', pattern: ['batik', '#e8d3a8'], details: ['buttons'], btn: '#e8d3a8',
+    hijab: '#18181b', skirt: '#1c1c20', book: '#14666b', armCol: '#3a2418', legCol: '#2b2230', shoeCol: '#241d1a',
+    shoe: '#111', sole: '#111', clip: 'idle', at: 0.8,
+    face: g => { eyes(g, { ex: 96, rx: 34, ry: 47, pupil: false }); g.strokeStyle = WH; g.lineWidth = 19;
+      for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd * 54, -102); g.quadraticCurveTo(sd * 100, -124, sd * 146, -104); g.stroke(); } smile(g, 58, 196, WH, 20); } },
+};
 const gltf = await new GLTFLoader().loadAsync(url);
 const CLIPS = Object.fromEntries(gltf.animations.map(a => [a.name, a]));
 const bone = (root, n) => root.getObjectByName('mixamorig' + n) || root.getObjectByName('mixamorig:' + n);
@@ -276,6 +295,14 @@ function build(o, pos = new THREE.Vector3(), ry = 0) {
       const g = ch.geometry; if (g && !g.boundingBox) g.computeBoundingBox(); const half = g?.boundingBox ? Math.min(0.03, (g.boundingBox.max.z - g.boundingBox.min.z) * 0.5 * ch.scale.z) : 0.01;
       ch.position.z = zf + half * 0.6 + 0.003;
       if (ch.userData.span) { const yb = ch.position.y - ch.userData.span, zb = rAt(yb) * zs + 0.006; ch.position.z = Math.max(ch.position.z, rAt(ch.position.y - ch.userData.span * 0.5) * zs + 0.006 - (zb - ch.position.z) * 0.5); ch.rotation.x = -Math.atan2(zb - ch.position.z, ch.userData.span); } } }   // long pieces (tie) lean with the belly
+  if (o.skirt) { // long skirt (rok panjang): flared lathe from the waist to above the ankles, over the stick legs.
+    // Selectable piece: o.skirt = true | colour, o.skirtCol, o.skirtHemCol. Suits standing/idle/small steps; a wide stride pokes through.
+    const baseR = RK ? BWK : 0.45, skCol = typeof o.skirt === 'string' ? o.skirt : (o.skirtCol || '#1c1c20');
+    const skm = RK ? toon(skCol, { rim: 0.2, kick: 0, flat2: true, side: THREE.DoubleSide }) : toon(skCol, { rim: 0.4, side: THREE.DoubleSide });
+    const profS = [[0.36, -0.01], [0.365, -0.14], [0.385, -0.34], [0.41, -0.6], [0.435, -0.79]].map(([r2, y]) => new THREE.Vector2(r2 * baseR, y));
+    const skirt = mesh(new THREE.LatheGeometry(profS, 36), skm, { ink: RK ? 0.008 : 0.004 }); skirt.scale.z = 0.78; torso.add(skirt);
+    const hem = mesh(new THREE.CylinderGeometry(0.437 * baseR, 0.44 * baseR, 0.035, 36, 1, true), RK ? toon(o.skirtHemCol || o.jacket2 || skCol, { rim: 0.2, kick: 0, flat2: true, side: THREE.DoubleSide }) : toon(o.skirtHemCol || o.jacket2 || skCol, { rim: 0.4, side: THREE.DoubleSide }), { cast: false });
+    hem.scale.z = 0.78; hem.position.y = -0.775; torso.add(hem); }
   B('Spine1').attach(torso);
   if (RK) { const limbG = new THREE.Group(); scene.add(limbG);
     for (const d of dyn) { const s2 = d.side === 'Left' ? 1 : -1, a = new THREE.Object3D();
@@ -294,6 +321,17 @@ function build(o, pos = new THREE.Vector3(), ry = 0) {
     const br = mesh(new THREE.CylinderGeometry(RK ? 0.016 : 0.008, RK ? 0.016 : 0.008, r * 0.18, 6), gm, { cast: false }); br.rotation.z = Math.PI / 2; br.position.set(0, RK ? r * 0.02 : 0.01, r * 1.04); head.add(br); }
   if (o.hood) { const hood = mesh(new THREE.SphereGeometry(r * 1.1, 30, 20, Math.PI / 2 + 0.95, Math.PI * 2 - 1.9, 0, Math.PI * 0.8), toon(o.jacket, { flat: true, side: THREE.DoubleSide, rim: 0.6 }), { ink: 0.005 }); hood.position.set(0, -0.005, -0.01); head.add(hood);
     const brim = mesh(new THREE.TorusGeometry(r * 1.0, 0.022, 8, 24, Math.PI * 1.25), jd); brim.rotation.set(0, 0, -Math.PI * 0.125 + Math.PI * 1.5 - Math.PI * 0.5); brim.position.set(0, 0.0, r * 0.62); brim.scale.set(0.75, 1.05, 1); head.add(brim); }
+  if (o.hijab) { // hijab: shell over the head with a face opening + frame ring + shoulder drape. Selectable piece:
+    // o.hijab = true | colour, o.hijabCol. Combine freely with pattern:['batik', c2], o.skirt and o.book (see PRESETS.buGuru).
+    const hjCol = typeof o.hijab === 'string' ? o.hijab : (o.hijabCol || '#18181b');
+    const hjm = RK ? toon(hjCol, { rim: 0.25, kick: 0, flat2: true, side: THREE.DoubleSide }) : toon(hjCol, { rim: 0.5, side: THREE.DoubleSide });
+    const shell = mesh(new THREE.SphereGeometry(r * 1.13, 44, 30, Math.PI / 2 + 0.8, Math.PI * 2 - 1.6, 0, Math.PI * 0.94), hjm, { ink: RK ? 0.01 : 0.004 });
+    shell.scale.set(1.02, 1.05, 1.05); shell.position.set(0, r * 0.04, -r * 0.04); head.add(shell);
+    const frame = mesh(new THREE.TorusGeometry(r * 0.92, r * 0.13, 12, 44), hjm, { ink: RK ? 0.008 : 0.004 });
+    frame.position.set(0, -r * 0.02, r * 0.52); frame.scale.set(0.94, 1.18, 0.8); head.add(frame);   // the cloth edge framing the face
+    const drapeProf = [[0.98, -0.5], [1.04, -0.85], [1.1, -1.2], [1.15, -1.52]].map(([r2, y]) => new THREE.Vector2(r2 * r, y * r));
+    const drape = mesh(new THREE.LatheGeometry(drapeProf, 40), hjm, { ink: RK ? 0.008 : 0.004 });
+    drape.scale.z = 0.72; drape.position.set(0, 0, -r * 0.34); head.add(drape); }   // falls over neck/shoulders/chest, shifted back so it rests on the body
   if (o.visor) { const band = mesh(new THREE.SphereGeometry(r * 1.035, 40, 6, Math.PI / 2 - 1.15, 2.3, Math.PI / 2 - 0.2, 0.3), toon('#1b1a20', { rim: 0.8, side: THREE.DoubleSide })); head.add(band);
     const neon = new THREE.Mesh(new THREE.SphereGeometry(r * 1.045, 40, 4, Math.PI / 2 - 0.95, 1.9, Math.PI / 2 - 0.09, 0.1), new THREE.MeshBasicMaterial({ color: new THREE.Color(o.visor).multiplyScalar(3.5), side: THREE.DoubleSide })); head.add(neon); }
   if (o.phones) { const band = mesh(new THREE.TorusGeometry(r * 1.02, 0.016, 8, 28, Math.PI), toon('#f2efe8', { rim: 0.6 }), { ink: 0.004 }); band.position.y = 0.02; head.add(band);
@@ -321,9 +359,24 @@ function build(o, pos = new THREE.Vector3(), ry = 0) {
       const vis = mesh(new THREE.CylinderGeometry(r * 0.75, r * 0.75, 0.012, 20, 1, false, -Math.PI / 2, Math.PI), hm2, { ink: 0.003 }); vis.position.set(0, r * 0.4, r * 0.62); vis.rotation.x = 0.12; head.add(vis);
       const star = mesh(new THREE.CylinderGeometry(r * 0.11, r * 0.11, 0.008, 5), toon('#d3262c', { rim: 0 }), { cast: false }); star.rotation.x = Math.PI / 2; star.position.set(0, r * 0.66, r * 1.04); head.add(star); } }
   B('Head').attach(head);
+  let bookGroup = null;
+  if (o.book) { // book held in one hand, rigid on the hand bone so every clip carries it. Selectable piece:
+    // o.book = true | cover colour, o.bookCol, o.bookHand = 'Left' | 'Right' (default Left).
+    const sd = o.bookHand === 'Right' ? 'Right' : 'Left', bkCol = typeof o.book === 'string' ? o.book : (o.bookCol || '#14666b');
+    const bk = new THREE.Group(), coverM = RK ? toon(bkCol, { rim: 0.25, kick: 0, flat2: true }) : toon(bkCol, { rim: 0.5 });
+    const pages = mesh(new THREE.BoxGeometry(0.225, 0.315, 0.034), toon('#f4ecd8', { rim: 0.15, kick: 0, flat2: true }), { ink: 0.003 }); pages.position.x = 0.009; bk.add(pages);
+    for (const zz of [0.021, -0.021]) { const plate = mesh(new RoundedBoxGeometry(0.25, 0.34, 0.009, 2, 0.004), coverM, { ink: 0.004 }); plate.position.z = zz; bk.add(plate); }
+    const spine = mesh(new THREE.BoxGeometry(0.014, 0.34, 0.05), coverM, { ink: 0.003 }); spine.position.x = -0.122; bk.add(spine);
+    const label = mesh(new RoundedBoxGeometry(0.15, 0.19, 0.006, 2, 0.008), toon('#f4ecd8', { rim: 0.1, kick: 0, flat2: true }), { cast: false }); label.position.set(0.01, 0.03, 0.028); bk.add(label);
+    for (let k = 0; k < 3; k++) { const ln = mesh(new THREE.BoxGeometry(0.1 - k * 0.02, 0.011, 0.004), toon(bkCol, { rim: 0, kick: 0, flat2: true }), { cast: false }); ln.position.set(0.01, 0.085 - k * 0.04, 0.032); bk.add(ln); }
+    const emblem = mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.005, 20), toon('#e8b13a', { rim: 0.2, kick: 0, flat2: true }), { cast: false }); emblem.rotation.x = Math.PI / 2; emblem.position.set(0.01, -0.055, 0.032); bk.add(emblem);
+    root.updateMatrixWorld(true);
+    const palm = P(sd + 'Hand').lerp(P(sd + 'HandMiddle1'), 0.6), fwd = V(0, 0, 1).applyQuaternion(root.quaternion);
+    bk.position.copy(palm).addScaledVector(fwd, 0.035).add(V(0, 0.03, 0)); bk.quaternion.copy(root.quaternion);   // cover faces the way the character faces
+    B(sd + 'Hand').attach(bk); bookGroup = bk; }
   const mixer = new THREE.AnimationMixer(root); const actions = Object.fromEntries(Object.keys(CLIPS).map(k => [k, mixer.clipAction(CLIPS[k])]));
   if (o.clip) { actions[o.clip].play(); mixer.setTime(o.at || 0); }
-  return { dyn, root, head, hm, faceMesh, mixer, actions, bone: n => bone(root, n), opts: o };
+  return { dyn, root, head, hm, faceMesh, book: bookGroup, mixer, actions, bone: n => bone(root, n), opts: o };
 }
 
 // ---------- procedural work poses on top of the clips (for scenes Xbot has no clip for) ----------
@@ -401,5 +454,5 @@ function clipAt(c, clip, t) { if (!c._tr) c._tr = {}; if (!c._tr[clip]) { const 
   const T = c._tr[clip], tt = ((t % T.dur) + T.dur) % T.dur;
   for (const [b, prop, ip] of T.tr) { const v = ip.evaluate(tt); if (prop === 'quaternion') b.quaternion.set(v[0], v[1], v[2], v[3]); else if (prop === 'position') b.position.set(v[0], v[1], v[2]); else if (prop === 'scale') b.scale.set(v[0], v[1], v[2]); }
   c.root.updateMatrixWorld(true); }
-return { setInkRes: (w, h) => INK_RES.set(w, h), build, pose, reset, updateLimbs, clipAt, limb, rotWorld, aim, wp, bone, ARMY, CLIPS, RIM, toon, eyes, smile, smirk, camoTex, faceTex, INK, WH };
+return { setInkRes: (w, h) => INK_RES.set(w, h), build, pose, reset, updateLimbs, clipAt, limb, rotWorld, aim, wp, bone, ARMY, PRESETS, CLIPS, RIM, toon, eyes, smile, smirk, camoTex, faceTex, INK, WH };
 }
