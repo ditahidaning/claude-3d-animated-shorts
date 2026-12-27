@@ -24,6 +24,8 @@ The look and the story formula follow the **RicksClips** YouTube channel ([@Rick
 | `engine/profesi.html` | Labelled group still of the 10 profession presets; `node engine/shoot-profesi.cjs out.png` writes the PNG (2400×1150) |
 | `engine/kampung.js` | Reusable kampung environment: coconut palms, shade trees, wind-swayed grass, falling leaves, flowering bushes, dirt road, sand, rocks, flowing parit water with sun glitter, mist, drifting clouds, cinematic sunset sky/lighting with soft shadows; `buildKampung(scene)` + deterministic `update(t)` |
 | `engine/kampung.html` | Sunset kampung preview with ayah + anak for scale; `node engine/shoot-kampung.cjs out.png [clip.mp4]` writes a 1920x1080 still and optional 5 s vertical clip |
+| `engine/bangunan.js` | Village buildings: rumah panggung (stilt house), rumah tembok, pondok bambu (woven walls, thatch), warung (awning, stocked shelves, sign, lamp), musholla (tiered roof, crescent, bedug), pagar bambu, sumur (well + bucket), jemuran (swaying laundry), kandang ayam (coop + pecking chickens); `buildBangunan(scene)` + deterministic `update(t)` |
+| `engine/bangunan.html` | Labelled sunset preview of all nine buildings with cast for scale; `node engine/shoot-bangunan.cjs out.png [clip.mp4]` writes a 2400x1350 still and optional 5 s vertical clip |
 | `engine/keluarga.html` | Labelled group still of the 12 family/neighbourhood presets; `node engine/shoot-keluarga.cjs out.png` writes the PNG (2400x1320) |
 | `tools/` | ElevenLabs voice with word timings, tempo fit, word-by-word captions, contact sheets |
 | `upstream-2d/` | The original 2D skill, audio and scripts from mromidev (MIT), for reference |
