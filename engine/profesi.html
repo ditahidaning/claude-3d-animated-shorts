@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><title>10 Profesi — aset karakter</title>
+<style>html,body{margin:0;background:#f3e7d3}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+// Group still of the 10 profession presets (SR.PRESETS.dokter … tukangBakso).
+// Render a PNG with: node shoot-profesi.cjs out.png
+import * as THREE from 'three';
+import { makeStickRig } from './stickrig.js';
+
+const Q = new URLSearchParams(location.search);
+const WW = +(Q.get('w') || 2400), HH = +(Q.get('h') || 1150);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(WW, HH, false); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#f3e7d3');
+const camera = new THREE.PerspectiveCamera(36, WW / HH, 0.03, 100);
+scene.add(new THREE.HemisphereLight('#fff4e0', '#b08a5e', 1.5));
+const sun = new THREE.DirectionalLight('#ffe3b3', 2.6);
+sun.position.set(-3, 4.5, 4); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02;
+sun.shadow.camera.left = -5; sun.shadow.camera.right = 5; sun.shadow.camera.top = 5; sun.shadow.camera.bottom = -2;
+scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight('#cfe4ff', 0.55); fill.position.set(3, 2, 4); scene.add(fill);
+
+const mat = (c, rough = 0.95) => new THREE.MeshStandardMaterial({ color: c, roughness: rough });
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(18, 7), mat('#f0dfc2')); wall.position.set(0, 3.2, -2.2); wall.receiveShadow = true; scene.add(wall);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 10), mat('#c99a63')); floor.rotation.x = -Math.PI / 2; floor.position.z = 1.5; floor.receiveShadow = true; scene.add(floor);
+for (let i = 0; i < 10; i++) { const seam = new THREE.Mesh(new THREE.BoxGeometry(18, 0.004, 0.015), mat('#a87c4c')); seam.position.set(0, 0.002, -1.9 + i * 0.62); scene.add(seam); }
+// back-row riser
+const riser = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.55, 1.1), mat('#a87c4c', 0.85)); riser.position.set(0, 0.275, -1.35); riser.visible = false; scene.add(riser);
+const riserTop = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.03, 1.1), mat('#b5503c')); riserTop.position.set(0, 0.565, -1.35); riserTop.visible = false; scene.add(riserTop);
+
+function label(text, x, y, z) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = '#fffaf0'; g.strokeStyle = '#8a5a33'; g.lineWidth = 7;
+  g.beginPath(); g.roundRect(10, 14, 492, 100, 34); g.fill(); g.stroke();
+  g.fillStyle = '#3a2a1c'; g.font = 'bold 56px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, 256, 68);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.23), new THREE.MeshBasicMaterial({ map: t, transparent: true }));
+  m.position.set(x, y, z); scene.add(m);
+}
+
+const SR = await makeStickRig(scene, './assets/rigs/Xbot.glb'); SR.setInkRes(WW, HH);
+const CAST = [
+  ['dokter', 'Dokter'], ['polisi', 'Polisi'], ['petani', 'Petani'], ['nelayan', 'Nelayan'], ['koki', 'Koki'],
+  ['ojol', 'Ojol'], ['satpam', 'Satpam'], ['pemadam', 'Pemadam'], ['tentara', 'Tentara'], ['tukangBakso', 'Tukang Bakso'],
+];
+CAST.forEach(([key, name], i) => {
+  const x = (i - 4.5) * 1.4, y = 0, z = 0;
+  const c = SR.build({ ...SR.PRESETS[key] }, V(x, y, z), (i - 4.5) * -0.02);
+  c.root.scale.setScalar(0.78); c.root.updateMatrixWorld(true);
+  SR.clipAt(c, 'idle', SR.PRESETS[key].at || 0.8);
+  SR.updateLimbs(c);
+  label(name, x, y + 0.15, z + 0.58);
+});
+
+camera.position.set(0, 1.6, 11.2); camera.lookAt(0, 0.92, 0);
+renderer.render(scene, camera);
+window.ready = true;
+</script></body></html>

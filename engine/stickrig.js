@@ -41,6 +41,8 @@ function patTex(kind, base, c2) { const key = kind + base + c2; if (PATC[key]) r
   else if (kind === 'pinstripe') { g.fillRect(0, 0, 22, 256); rep = [12, 1]; }
   else if (kind === 'plaid') { g.globalAlpha = 0.45; g.fillRect(0, 0, 80, 256); g.fillRect(0, 0, 256, 80); g.globalAlpha = 1; g.fillRect(150, 0, 14, 256); g.fillRect(0, 150, 256, 14); rep = [5, 4]; }
   else if (kind === 'dots') { for (const [x, y] of [[64, 64], [192, 192], [192, 64], [64, 192]]) { g.beginPath(); g.arc(x, y, 30, 0, 7); g.fill(); } rep = [4, 4]; }
+  else if (kind === 'camo') { let sd = 11; const R = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < 90; i++) { g.fillStyle = [c2, '#3d4a2a', '#7a6a42', '#2e3a22'][i % 4]; g.beginPath(); g.ellipse(R() * 256, R() * 256, 16 + R() * 34, 9 + R() * 20, R() * 3, 0, 7); g.fill(); } rep = [3, 3]; }
   else if (kind === 'zigzag') { g.lineWidth = 34; g.beginPath(); g.moveTo(0, 150); for (let x = 0; x <= 256; x += 64) g.lineTo(x, x % 128 ? 80 : 170); g.stroke(); rep = [5, 4]; }
   else if (kind === 'batik') { // kawung-ish: cream petal diamonds + dots on the blouse colour, tile wraps seamlessly
     const petal = (cx, cy) => { g.fillStyle = c2; g.save(); g.translate(cx, cy); for (let k = 0; k < 4; k++) { g.rotate(Math.PI / 2); g.beginPath(); g.ellipse(0, -34, 17, 34, 0, 0, 7); g.fill(); } g.restore();
@@ -159,15 +161,38 @@ const ARMY = [
 //   SR.build({ ...SR.PRESETS.buGuru, hijab: '#5b2333', jacket: '#274156', pattern: ['batik', '#d9c9a3'] }, pos, ry)
 // buGuru = hijab + batik blouse + long skirt + book in the left hand. Face is drawn light because
 // faceTex inverts it on a white head; swap in a FACES texture (main.js face()) for moods.
+const RICK = { rick: true, headCol: '#ffffff', headR: 0.3, bodyW: 0.82, headInk: 0.004, headInkClean: true, inkPx: 4.5,
+  headLift: 0.78, headFwd: 0.55, flatHead: true, bodyInk: 0.02, headShape: 'rround', roundBottom: true, limbK: 0.6,
+  head: 'ball', style: 'tunic', flatCloth: true, noodle: true, mitten: true, shoe: '#111', sole: '#111', clip: 'idle',
+  face: g => { eyes(g, { ex: 96, rx: 34, ry: 47, pupil: false }); g.strokeStyle = WH; g.lineWidth = 19;
+    for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd * 54, -102); g.quadraticCurveTo(sd * 100, -124, sd * 146, -104); g.stroke(); } smile(g, 58, 196, WH, 20); } };
 const PRESETS = {
-  buGuru: { name: 'Bu Guru (hijab, blus batik, rok panjang, pegang buku)', rick: true, headCol: '#ffffff', headR: 0.3, bodyW: 0.82,
-    headInk: 0.004, headInkClean: true, inkPx: 4.5, headLift: 0.78, headFwd: 0.55, flatHead: true, bodyInk: 0.02,
-    headShape: 'rround', roundBottom: true, limbK: 0.6, head: 'ball', style: 'tunic', flatCloth: true, noodle: true, mitten: true,
+  buGuru: { ...RICK, name: 'Bu Guru (hijab, blus batik, rok panjang, pegang buku)',
     jacket: '#5a3a26', jacket2: '#3d2718', pattern: ['batik', '#e8d3a8'], details: ['buttons'], btn: '#e8d3a8',
     hijab: '#18181b', skirt: '#1c1c20', book: '#14666b', armCol: '#3a2418', legCol: '#2b2230', shoeCol: '#241d1a',
-    shoe: '#111', sole: '#111', clip: 'idle', at: 0.8,
-    face: g => { eyes(g, { ex: 96, rx: 34, ry: 47, pupil: false }); g.strokeStyle = WH; g.lineWidth = 19;
-      for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd * 54, -102); g.quadraticCurveTo(sd * 100, -124, sd * 146, -104); g.stroke(); } smile(g, 58, 196, WH, 20); } },
+    at: 0.8 },
+  // 10 profesi yang sering jadi konten (ciri pakaian umum, bukan wajah orang asli).
+  // Semua potongan bisa diganti warna/model: { ...SR.PRESETS.dokter, jacket:'#dff3f0', prop:'phone' }
+  dokter: { ...RICK, name: 'Dokter (jas putih, stetoskop)', jacket: '#f7f7f2', jacket2: '#d8e2e2', armCol: '#eef2f2', legCol: '#274156', shoeCol: '#1c1c20',
+    hair: 'bun', hairCol: '#241a16', glasses: true, details: ['collar', 'cross', 'stethoscope', 'pocket'], collarCol: '#2a9d8f', at: 0.7 },
+  polisi: { ...RICK, name: 'Polisi (seragam cokelat, topi pet, pentungan)', jacket: '#7a5a35', jacket2: '#5d4326', armCol: '#6b4e2e', legCol: '#4a3823', shoeCol: '#141210',
+    hair: 'short', hairCol: '#1c1512', hat: 'police', hatCol: '#5d4326', details: ['badge', 'epaulettes', 'belt', 'pocket'], beltCol: '#241a12', prop: 'baton', at: 1.1 },
+  petani: { ...RICK, name: 'Petani (caping, kemeja kotak, cangkul)', jacket: '#5f7d4a', jacket2: '#47603a', pattern: ['plaid', '#e8d9a0'], armCol: '#55703f', legCol: '#5a4632', shoeCol: '#3a2c20',
+    hat: 'nonla', hatCol: '#e3cf98', details: ['buttons', 'towel'], btn: '#e8d9a0', prop: 'hoe', at: 0.5 },
+  nelayan: { ...RICK, name: 'Nelayan (topi bucket, kaos garis, jaring)', jacket: '#2e6f8e', jacket2: '#245a73', pattern: ['hstripes', '#f2ead8'], armCol: '#2e6f8e', legCol: '#33565e', shoeCol: '#22303a',
+    hat: 'boonie', hatCol: '#e0a458', details: ['pocket'], prop: 'net', at: 1.4 },
+  koki: { ...RICK, name: 'Koki (topi koki, celemek, sendok sayur)', jacket: '#fbfaf6', jacket2: '#e6e2d8', armCol: '#f2efe8', legCol: '#33383f', shoeCol: '#1c1c20',
+    hat: 'chef', hatCol: '#ffffff', details: ['buttons', 'neckerchief', 'apron'], btn: '#22242a', tieCol: '#c8352f', apronCol: '#f0ead8', prop: 'ladle', at: 0.9 },
+  ojol: { ...RICK, name: 'Ojol (helm + jaket hijau, box belakang, HP)', jacket: '#1f9d4d', jacket2: '#17753a', armCol: '#1c8f47', legCol: '#26303a', shoeCol: '#17191d',
+    hat: 'helmet', hatCol: '#1f9d4d', details: ['zip', 'reflective'], reflectCol: '#e8f2e8', backBox: '#1f9d4d', prop: 'phone', at: 1.2 },
+  satpam: { ...RICK, name: 'Satpam (seragam navy, topi pet, senter)', jacket: '#26355e', jacket2: '#1b2747', armCol: '#223154', legCol: '#1d2436', shoeCol: '#111318',
+    hair: 'short', hairCol: '#1c1512', hat: 'police', hatCol: '#1b2747', details: ['badge', 'epaulettes', 'belt', 'reflective'], beltCol: '#14161c', reflectCol: '#d9e2ee', prop: 'flashlight', at: 0.6 },
+  pemadam: { ...RICK, name: 'Pemadam (helm merah, strip reflektif, selang)', jacket: '#c23b2a', jacket2: '#9c2d20', armCol: '#b23424', legCol: '#3a3230', shoeCol: '#1c1714',
+    hat: 'fireHelmet', hatCol: '#d94f30', details: ['reflective', 'belt'], reflectCol: '#f2c53a', beltCol: '#2a2018', prop: 'hose', at: 1.0 },
+  tentara: { ...RICK, name: 'Tentara (loreng, helm, ransel, senapan)', jacket: '#5d6a3e', jacket2: '#47522f', pattern: ['camo', '#6b7a45'], armCol: '#55643a', legCol: '#47522f', shoeCol: '#1b1a16',
+    hat: 'm1', hatCol: '#5d6a3e', details: ['belt', 'epaulettes'], beltCol: '#33301f', backBox: '#55643a', prop: 'rifle', at: 0.8 },
+  tukangBakso: { ...RICK, name: 'Tukang bakso (topi terbalik, celemek, mangkok)', jacket: '#d96f32', jacket2: '#b85724', pattern: ['stripes', '#f7e8c8'], armCol: '#cf652c', legCol: '#5a4632', shoeCol: '#2e2620',
+    hat: 'cap', capBack: true, hatCol: '#b23a2e', details: ['apron', 'towel'], apronCol: '#f2ead8', prop: 'bowl', at: 1.3 },
 };
 const gltf = await new GLTFLoader().loadAsync(url);
 const CLIPS = Object.fromEntries(gltf.animations.map(a => [a.name, a]));
@@ -250,7 +275,43 @@ function build(o, pos = new THREE.Vector3(), ry = 0) {
       if (d === 'zip') { const zp = mesh(new THREE.BoxGeometry(0.01, 0.46 * sc, 0.008), toon('#f1d36a', { rim: 0, flat2: true }), { cast: false }); zp.position.set(0, 0.22 * sc, FZ + 0.002); torso.add(zp); }
       if (d === 'belt') { const bl = mesh(new THREE.CylinderGeometry(0.313 * BWK, 0.313 * BWK, 0.04, 32, 1, true), cloth(o.beltCol || '#3b2a1c', { side: THREE.DoubleSide, rough: 0.6 })); bl.scale.z = 0.75; bl.position.y = 0.02 * sc; torso.add(bl); }
       if (d === 'sash') { const sa = mesh(new THREE.BoxGeometry(0.05, 0.62 * sc, 0.012), toon(o.sashCol || '#c8352f', { rim: 0, flat2: true }), { cast: false }); sa.position.set(0, 0.24 * sc, FZ + 0.005); sa.rotation.z = 0.6; torso.add(sa); }
+
+      // profession pieces: apron / reflective stripes / badge / red cross / epaulettes / neckerchief / shoulder towel / stethoscope
+      if (d === 'apron') { const am = toon(o.apronCol || '#f0ead8', { rim: 0.15, kick: 0, flat2: true });
+        const bib = mesh(new THREE.BoxGeometry(0.26, 0.24, 0.014), am, { cast: false, ink: 0.004 }); bib.position.set(0, 0.34 * sc, FZ); torso.add(bib);
+        const skirtA = mesh(new THREE.BoxGeometry(0.4, 0.34, 0.014), am, { cast: false, ink: 0.004 }); skirtA.position.set(0, 0.08 * sc, FZ); torso.add(skirtA);
+        const waist = mesh(new THREE.CylinderGeometry(0.318 * BWK, 0.318 * BWK, 0.03, 32, 1, true), am, { cast: false }); waist.material.side = THREE.DoubleSide; waist.scale.z = 0.75; waist.position.y = 0.21 * sc; waist.userData.wrap = true; torso.add(waist);
+        const pk2 = mesh(new THREE.BoxGeometry(0.16, 0.1, 0.008), toon(o.jacket2, { rim: 0, flat2: true }), { cast: false }); pk2.position.set(0, 0.05 * sc, FZ + 0.01); torso.add(pk2); }
+      if (d === 'reflective') for (const yy of [0.13, 0.27]) { const band = mesh(new THREE.CylinderGeometry(0.318 * BWK, 0.318 * BWK, 0.038, 32, 1, true), toon(o.reflectCol || '#e8e8d8', { rim: 0.3, kick: 0, flat2: true, side: THREE.DoubleSide }), { cast: false });
+        band.scale.z = 0.75; band.position.y = yy * sc; band.userData.wrap = true; torso.add(band); }
+      if (d === 'badge') { const bg = mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.01, 5), cloth('#e8b13a', { rough: 0.3, metal: 0.7, map: null, ao: 0.95 }), { cast: false });
+        bg.rotation.x = Math.PI / 2; bg.position.set(-0.11, 0.35 * sc, FZ); torso.add(bg); }
+      if (d === 'cross') { const cm2 = toon('#d63a2e', { rim: 0, kick: 0, flat2: true });
+        const v1 = mesh(new THREE.BoxGeometry(0.026, 0.085, 0.01), cm2, { cast: false }); v1.position.set(0.11, 0.35 * sc, FZ); torso.add(v1);
+        const h1 = mesh(new THREE.BoxGeometry(0.085, 0.026, 0.01), cm2, { cast: false }); h1.position.set(0.11, 0.35 * sc, FZ); torso.add(h1); }
+      if (d === 'epaulettes') for (const s2 of [-1, 1]) { const ep = mesh(new THREE.BoxGeometry(0.15, 0.022, 0.09), toon(o.jacket2, { rim: 0.1, kick: 0, flat2: true }), { cast: false, ink: 0.004 });
+        ep.position.set(s2 * 0.24 * BWK, 0.465 * sc, 0); ep.rotation.z = s2 * -0.28; torso.add(ep);
+        const st2 = mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.01, 5), cloth('#e8b13a', { rough: 0.3, metal: 0.7, map: null, ao: 0.95 }), { cast: false }); st2.position.set(s2 * 0.27 * BWK, 0.455 * sc, 0.02); torso.add(st2); }
+      if (d === 'neckerchief') { const nm = toon(o.tieCol || '#c8352f', { rim: 0.1, kick: 0, flat2: true });
+        const ring2 = mesh(new THREE.TorusGeometry(0.11, 0.032, 10, 24), nm, { cast: false, ink: 0.004 }); ring2.rotation.x = Math.PI / 2 - 0.2; ring2.position.set(0, 0.48 * sc, 0.03); torso.add(ring2);
+        const tri = mesh(new THREE.ConeGeometry(0.07, 0.16, 3), nm, { cast: false, ink: 0.004 }); tri.scale.z = 0.35; tri.rotation.x = Math.PI; tri.position.set(0, 0.4 * sc, FZ * 0.85); torso.add(tri); }
+      if (d === 'towel') { const tw = mesh(new THREE.BoxGeometry(0.13, 0.34, 0.016), toon('#ffffff', { rim: 0.1, kick: 0, flat2: true, map: patTex('plaid', '#f4ecd8', '#c8352f') }), { cast: false, ink: 0.004 });
+        tw.position.set(0.19 * BWK, 0.36 * sc, FZ * 0.72); tw.rotation.z = 0.16; torso.add(tw); }
+      if (d === 'stethoscope') { const sm = toon('#26303a', { rim: 0.2, kick: 0, flat2: true });
+        const arc = mesh(new THREE.TorusGeometry(0.105, 0.013, 8, 28, Math.PI), sm, { cast: false }); arc.rotation.z = Math.PI; arc.position.set(0, 0.47 * sc, FZ * 0.78); torso.add(arc);
+        for (const s2 of [-1, 1]) { const tube = mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.2, 6), sm, { cast: false }); tube.position.set(s2 * 0.1, 0.34 * sc, FZ * 0.92); tube.rotation.z = s2 * 0.12; torso.add(tube); }
+        const disc = mesh(new THREE.CylinderGeometry(0.037, 0.037, 0.014, 20), cloth('#c8d2d8', { rough: 0.25, metal: 0.8, map: null, ao: 0.95 }), { cast: false, ink: 0.003 });
+        disc.rotation.x = Math.PI / 2; disc.position.set(0.085, 0.22 * sc, FZ); torso.add(disc); }
       if (d === 'collar') for (const s2 of [-1, 1]) { const cl = mesh(new THREE.BoxGeometry(0.07, 0.05, 0.01), toon(o.collarCol || '#f4f0e6', { rim: 0, flat2: true }), { cast: false }); cl.position.set(s2 * 0.045, 0.47 * sc, FZ * 0.75); cl.rotation.set(-0.5, s2 * 0.5, s2 * 0.5); torso.add(cl); } } }
+
+  if (o.backBox) { // delivery box / backpack on the back: o.backBox = colour (ojol box, tentara ransel)
+    const bbCol = typeof o.backBox === 'string' ? o.backBox : '#1f9d4d';
+    const bb = mesh(new RoundedBoxGeometry(0.44, 0.5, 0.3, 3, 0.05), RK ? toon(bbCol, { rim: 0.25, kick: 0, flat2: true }) : toon(bbCol, { rim: 0.5 }), { ink: 0.006 });
+    bb.position.set(0, 0.3 * sc, -0.36); torso.add(bb);
+    const lid = mesh(new RoundedBoxGeometry(0.46, 0.09, 0.32, 2, 0.03), RK ? toon(o.jacket2 || bbCol, { rim: 0.2, kick: 0, flat2: true }) : toon(o.jacket2 || bbCol, { rim: 0.4 }), { ink: 0.005 });
+    lid.position.set(0, 0.55 * sc, -0.36); torso.add(lid);
+    const stripe = mesh(new THREE.BoxGeometry(0.45, 0.07, 0.012), toon('#f7f5ee', { rim: 0.1, kick: 0, flat2: true }), { cast: false });
+    stripe.position.set(0, 0.34 * sc, -0.515); torso.add(stripe); }
   if (!RK && o.style === 'puffer') for (const y of [0.05, 0.15, 0.25, 0.35]) { const rr = mesh(new THREE.TorusGeometry(0.188, 0.012, 6, 20), jd, { cast: false }); rr.rotation.x = Math.PI / 2; rr.scale.y = 0.8; rr.position.y = y * sc; torso.add(rr); }
   if (!RK && o.style === 'bomber') { const hem = mesh(new THREE.CylinderGeometry(0.137, 0.137, 0.05, 10, 1, true), jd); hem.material = jd; hem.scale.z = 0.8; hem.position.y = -0.04 * sc; torso.add(hem);
     const zp = mesh(new THREE.BoxGeometry(0.008, 0.48 * sc, 0.006), toon('#e8c86a', { rim: 0 }), { cast: false }); zp.position.set(0, 0.2 * sc, 0.123); torso.add(zp);
@@ -321,6 +382,12 @@ function build(o, pos = new THREE.Vector3(), ry = 0) {
     const br = mesh(new THREE.CylinderGeometry(RK ? 0.016 : 0.008, RK ? 0.016 : 0.008, r * 0.18, 6), gm, { cast: false }); br.rotation.z = Math.PI / 2; br.position.set(0, RK ? r * 0.02 : 0.01, r * 1.04); head.add(br); }
   if (o.hood) { const hood = mesh(new THREE.SphereGeometry(r * 1.1, 30, 20, Math.PI / 2 + 0.95, Math.PI * 2 - 1.9, 0, Math.PI * 0.8), toon(o.jacket, { flat: true, side: THREE.DoubleSide, rim: 0.6 }), { ink: 0.005 }); hood.position.set(0, -0.005, -0.01); head.add(hood);
     const brim = mesh(new THREE.TorusGeometry(r * 1.0, 0.022, 8, 24, Math.PI * 1.25), jd); brim.rotation.set(0, 0, -Math.PI * 0.125 + Math.PI * 1.5 - Math.PI * 0.5); brim.position.set(0, 0.0, r * 0.62); brim.scale.set(0.75, 1.05, 1); head.add(brim); }
+
+  if (o.hair) { // simple hair cap: o.hair = 'short' | 'bun', o.hairCol
+    const hmHair = RK ? toon(o.hairCol || '#241a16', { rim: 0.2, kick: 0, flat2: true, side: THREE.DoubleSide }) : toon(o.hairCol || '#241a16', { rim: 0.5, side: THREE.DoubleSide });
+    const capH = mesh(new THREE.SphereGeometry(r * 1.05, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.58), hmHair, { ink: RK ? 0.008 : 0.004 });
+    capH.scale.set(1.02, 1.0, 1.02); capH.position.set(0, r * 0.1, -r * 0.1); capH.rotation.x = -0.22; head.add(capH);
+    if (o.hair === 'bun') { const bun = mesh(new THREE.SphereGeometry(r * 0.34, 18, 14), hmHair, { ink: RK ? 0.006 : 0.004 }); bun.position.set(0, r * 0.82, -r * 0.78); head.add(bun); } }
   if (o.hijab) { // hijab: shell over the head with a face opening + frame ring + shoulder drape. Selectable piece:
     // o.hijab = true | colour, o.hijabCol. Combine freely with pattern:['batik', c2], o.skirt and o.book (see PRESETS.buGuru).
     const hjCol = typeof o.hijab === 'string' ? o.hijab : (o.hijabCol || '#18181b');
@@ -341,7 +408,7 @@ function build(o, pos = new THREE.Vector3(), ry = 0) {
       const vis = mesh(new THREE.CylinderGeometry(r * 0.8, r * 0.8, 0.014, 24, 1, false, -Math.PI / 2, Math.PI), hm2, { ink: 0.004 }); vis.scale.z = 0.95; vis.position.set(0, r * (RK ? 0.43 : 0.2), r * (RK ? 0.5 : 0.62)); vis.rotation.x = 0.1; if (RK && o.capBack) { vis.position.set(0, r * 0.38, -r * 0.55); vis.rotation.set(-0.1, Math.PI, 0); dome.rotation.set(-0.18, 0, 0.16); } head.add(vis);   // capBack: brim to the back like reference image 1
       const bt = mesh(new THREE.SphereGeometry(0.018, 8, 6), hm2); bt.position.y = r * 1.12; if (!(RK && o.capBack)) head.add(bt); }
     if (o.hat === 'nonla') { const straw = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#f0dda6'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 16) { g.fillStyle = 'rgba(150,110,50,0.35)'; g.fillRect(0, y, 256, 2); } for (let x = 0; x < 256; x += 6) { g.fillStyle = 'rgba(120,90,40,0.08)'; g.fillRect(x, 0, 1, 256); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-      const cone = mesh(new THREE.ConeGeometry(r * (RK ? 1.4 : 1.75), r * (RK ? 0.6 : 0.8), 40, 1, true), RK ? cloth('#ffffff', { map: straw, side: THREE.DoubleSide, ao: 0.8 }) : toon('#e3cf98', { rim: 0.6, side: THREE.DoubleSide }), { ink: RK ? 0.02 : 0.004 }); cone.position.y = r * (RK ? 1.0 : 0.78); if (RK) cone.scale.y = 1.15; head.add(cone); }   // RK: sits higher so the head never pokes through the straw (owner 2026-11-10)
+      const cone = mesh(new THREE.ConeGeometry(r * (RK ? 1.75 : 1.75), r * (RK ? 0.6 : 0.8), 40, 1, true), RK ? cloth('#ffffff', { map: straw, side: THREE.DoubleSide, ao: 0.8 }) : toon('#e3cf98', { rim: 0.6, side: THREE.DoubleSide }), { ink: RK ? 0.02 : 0.004 }); cone.position.y = r * (RK ? 1.0 : 0.78); if (RK) cone.scale.y = 1.15; head.add(cone); }   // RK: sits higher so the head never pokes through the straw (owner 2026-11-10)
     if (o.hat === 'pith') { const dome = mesh(new THREE.SphereGeometry(r * 1.1, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), hm2, { ink: 0.005 }); dome.scale.y = 0.9; dome.position.y = r * 0.2; head.add(dome);
       const brim = mesh(new THREE.CylinderGeometry(r * 1.5, r * 1.56, 0.014, 32), hm2, { ink: 0.004 }); brim.scale.z = 1.12; brim.position.set(0, r * 0.2, 0.01); brim.rotation.x = 0.06; head.add(brim);
       const bd = mesh(new THREE.CylinderGeometry(r * 0.2, r * 0.2, 0.006, 20), toon('#c8242b', { rim: 0 }), { cast: false }); bd.rotation.x = Math.PI / 2 - 0.45; bd.position.set(0, r * 0.62, r * 0.98); head.add(bd);
@@ -349,15 +416,32 @@ function build(o, pos = new THREE.Vector3(), ry = 0) {
     if (o.hat === 'boonie') { const crown = mesh(new THREE.CylinderGeometry(r * 0.92, r * 1.06, r * 0.6, 20), hm2, { ink: 0.005 }); crown.position.y = r * 0.6; head.add(crown);
       const brim = mesh(new THREE.LatheGeometry([[r * 1.0, 0], [r * 1.3, -0.012], [r * 1.62, -0.05]].map(([a, b]) => new THREE.Vector2(a, b)), 28), toon(o.hatCol, { rim: 0.6, side: THREE.DoubleSide }), { ink: 0.004 }); brim.position.y = r * 0.34; brim.rotation.z = 0.05; head.add(brim);
       const band = mesh(new THREE.CylinderGeometry(r * 1.065, r * 1.065, r * 0.12, 20, 1, true), toon('#3f4a2c', { rim: 0.3, side: THREE.DoubleSide })); band.position.y = r * 0.38; head.add(band); }
-    if (o.hat === 'm1') { const net = camoTex('#5d6a3e', ['#46512d', '#7a6d44', '#3a4127'], 'blob'); const hel = mesh(new THREE.SphereGeometry(r * 1.16, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), toon('#ffffff', { rim: 0.7, map: net }), { ink: 0.005 }); hel.position.y = r * 0.08; hel.rotation.x = -0.08; head.add(hel);
-      const rimH = mesh(new THREE.TorusGeometry(r * 1.13, 0.012, 6, 32), toon('#47522f', { rim: 0.5 })); rimH.rotation.x = Math.PI / 2 - 0.08; rimH.position.y = r * 0.0; head.add(rimH);
+    if (o.hat === 'm1') { const net = camoTex('#5d6a3e', ['#46512d', '#7a6d44', '#3a4127'], 'blob'); const hel = mesh(new THREE.SphereGeometry(r * 1.16, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), toon('#ffffff', { rim: 0.7, map: net }), { ink: 0.005 }); hel.position.y = r * (RK ? 0.34 : 0.08); hel.rotation.x = -0.08; head.add(hel);
+      const rimH = mesh(new THREE.TorusGeometry(r * 1.13, 0.012, 6, 32), toon('#47522f', { rim: 0.5 })); rimH.rotation.x = Math.PI / 2 - 0.08; rimH.position.y = r * (RK ? 0.26 : 0.0); head.add(rimH);
       const band = mesh(new THREE.CylinderGeometry(r * 1.12, r * 1.14, r * 0.12, 24, 1, true), toon('#2b2b22', { rim: 0.3, side: THREE.DoubleSide })); band.position.y = r * 0.3; head.add(band); }
     if (o.hat === 'beret') { const bt = mesh(new THREE.SphereGeometry(r * 1.0, 24, 14), hm2, { ink: 0.005 }); bt.scale.set(1.08, 0.34, 1.06); bt.position.set(-r * 0.12, r * 0.8, -r * 0.02); bt.rotation.z = 0.28; head.add(bt);
       const bge = mesh(new THREE.CylinderGeometry(r * 0.1, r * 0.1, 0.008, 12), toon('#d8b84a', { rim: 0.5 }), { cast: false }); bge.rotation.set(Math.PI / 2 - 0.3, 0, 0.3); bge.position.set(r * 0.42, r * 0.74, r * 0.8); head.add(bge); }
     if (o.hat === 'cap79') { const crown = mesh(new THREE.CylinderGeometry(r * 1.02, r * 1.04, r * 0.5, 24), hm2, { ink: 0.005 }); crown.position.y = r * 0.62; head.add(crown);
       const top = mesh(new THREE.SphereGeometry(r * 1.02, 24, 8, 0, Math.PI * 2, 0, Math.PI * 0.18), hm2); top.position.y = r * 0.82 - r * 1.02 * Math.cos(Math.PI * 0.18) + r * 0.05; head.add(top);
       const vis = mesh(new THREE.CylinderGeometry(r * 0.75, r * 0.75, 0.012, 20, 1, false, -Math.PI / 2, Math.PI), hm2, { ink: 0.003 }); vis.position.set(0, r * 0.4, r * 0.62); vis.rotation.x = 0.12; head.add(vis);
-      const star = mesh(new THREE.CylinderGeometry(r * 0.11, r * 0.11, 0.008, 5), toon('#d3262c', { rim: 0 }), { cast: false }); star.rotation.x = Math.PI / 2; star.position.set(0, r * 0.66, r * 1.04); head.add(star); } }
+      const star = mesh(new THREE.CylinderGeometry(r * 0.11, r * 0.11, 0.008, 5), toon('#d3262c', { rim: 0 }), { cast: false }); star.rotation.x = Math.PI / 2; star.position.set(0, r * 0.66, r * 1.04); head.add(star); }
+    if (o.hat === 'chef') { const band = mesh(new THREE.CylinderGeometry(r * 0.98, r * 1.02, r * 0.42, 28), hm2, { ink: 0.005 }); band.position.y = r * 0.72; head.add(band);
+      for (const [px, py, pz, pr] of [[0, 1.18, 0, 0.72], [-0.45, 1.05, 0.1, 0.52], [0.45, 1.05, 0.1, 0.52], [0, 1.08, -0.42, 0.55], [0, 1.1, 0.42, 0.5]]) {
+        const puff = mesh(new THREE.SphereGeometry(r * pr, 20, 14), hm2, { ink: 0.005 }); puff.position.set(r * px, r * py, r * pz); puff.scale.y = 0.82; head.add(puff); } }
+    if (o.hat === 'helmet' || o.hat === 'fireHelmet') { const fire = o.hat === 'fireHelmet';
+      const dome = mesh(new THREE.SphereGeometry(r * 1.2, 36, 20, 0, Math.PI * 2, 0, Math.PI * 0.62), hm2, { ink: 0.006 }); dome.position.y = r * 0.44; head.add(dome);
+      const brim = mesh(new THREE.CylinderGeometry(r * (fire ? 1.55 : 1.22), r * (fire ? 1.6 : 1.24), 0.02, 36), hm2, { ink: 0.005 }); brim.scale.z = fire ? 1.12 : 1.02; brim.position.set(0, r * 0.52, fire ? -r * 0.08 : 0); head.add(brim);
+      const ridge = mesh(new THREE.BoxGeometry(r * 0.22, r * 0.16, r * 1.7), hm2, { ink: 0.004 }); ridge.position.set(0, r * 1.56, -r * 0.05); head.add(ridge);
+      if (fire) { const shield = mesh(new THREE.BoxGeometry(r * 0.52, r * 0.62, 0.016), toon('#f2c53a', { rim: 0.2, kick: 0, flat2: true }), { cast: false, ink: 0.004 }); shield.position.set(0, r * 0.95, r * 1.08); shield.rotation.x = -0.18; head.add(shield); }
+      else { const visor = mesh(new THREE.BoxGeometry(r * 1.2, r * 0.34, 0.012), new THREE.MeshStandardMaterial({ color: '#22303a', roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.55 }), { cast: false });
+        visor.position.set(0, r * 0.85, r * 1.05); visor.rotation.x = 0.35; head.add(visor);
+        const stripeH = mesh(new THREE.BoxGeometry(r * 0.3, r * 0.1, r * 1.75), toon('#f7f5ee', { rim: 0.1, kick: 0, flat2: true }), { cast: false }); stripeH.position.set(0, r * 1.68, -r * 0.05); head.add(stripeH); } }
+    if (o.hat === 'police') { const crown = mesh(new THREE.CylinderGeometry(r * 1.06, r * 0.98, r * 0.52, 28), hm2, { ink: 0.005 }); crown.position.y = r * 0.66; crown.rotation.x = -0.06; head.add(crown);
+      const topP = mesh(new THREE.SphereGeometry(r * 1.06, 28, 10, 0, Math.PI * 2, 0, Math.PI * 0.3), hm2); topP.position.y = r * 0.9 - r * 1.06 * Math.cos(Math.PI * 0.3); head.add(topP);
+      const bandP = mesh(new THREE.CylinderGeometry(r * 1.0, r * 1.0, r * 0.16, 28, 1, true), toon('#1c1a18', { rim: 0.2, kick: 0, flat2: true, side: THREE.DoubleSide }), { cast: false }); bandP.position.y = r * 0.46; head.add(bandP);
+      const visP = mesh(new THREE.CylinderGeometry(r * 0.82, r * 0.82, 0.014, 24, 1, false, -Math.PI / 2, Math.PI), toon('#141216', { rim: 0.3, kick: 0, flat2: true }), { ink: 0.004 }); visP.position.set(0, r * 0.4, r * 0.58); visP.rotation.x = 0.14; head.add(visP);
+      const badgeP = mesh(new THREE.CylinderGeometry(r * 0.16, r * 0.16, 0.01, 5), cloth('#e8b13a', { rough: 0.3, metal: 0.7, map: null, ao: 0.95 }), { cast: false }); badgeP.rotation.x = Math.PI / 2 - 0.1; badgeP.position.set(0, r * 0.72, r * 1.04); head.add(badgeP); } }
+
   B('Head').attach(head);
   let bookGroup = null;
   if (o.book) { // book held in one hand, rigid on the hand bone so every clip carries it. Selectable piece:
@@ -374,9 +458,43 @@ function build(o, pos = new THREE.Vector3(), ry = 0) {
     const palm = P(sd + 'Hand').lerp(P(sd + 'HandMiddle1'), 0.6), fwd = V(0, 0, 1).applyQuaternion(root.quaternion);
     bk.position.copy(palm).addScaledVector(fwd, 0.035).add(V(0, 0.03, 0)); bk.quaternion.copy(root.quaternion);   // cover faces the way the character faces
     B(sd + 'Hand').attach(bk); bookGroup = bk; }
+
+  let propGroup = null;
+  if (o.prop) { // hand prop rigid on the hand bone: o.prop = baton|hoe|net|ladle|phone|flashlight|hose|rifle|bowl, o.propHand
+    const sd = o.propHand === 'Left' ? 'Left' : 'Right', pg = new THREE.Group();
+    const M = (c) => RK ? toon(c, { rim: 0.2, kick: 0, flat2: true }) : toon(c, { rim: 0.5 });
+    const add = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry2 = 0, rz = 0) => { const m = mesh(geo, mat, { ink: 0.003 }); m.position.set(x, y, z); m.rotation.set(rx, ry2, rz); pg.add(m); return m; };
+    if (o.prop === 'baton') { add(new THREE.CylinderGeometry(0.02, 0.024, 0.52, 10), M('#1c1a18'), 0, -0.14, 0.02, 0.25); add(new THREE.SphereGeometry(0.032, 10, 8), M('#3a342c'), 0, 0.13, -0.03); }
+    if (o.prop === 'hoe') { add(new THREE.CylinderGeometry(0.018, 0.02, 1.05, 8), M('#8a6238'), 0.1, -0.28, 0.05, 0, 0, 0.38);
+      add(new THREE.BoxGeometry(0.2, 0.24, 0.016), M('#6a7076'), 0.31, -0.78, 0.05, 0.3, 0, 0.38); }
+    if (o.prop === 'net') { add(new THREE.CylinderGeometry(0.016, 0.018, 0.85, 8), M('#8a6238'), 0.08, 0.12, 0.03, 0, 0, -0.3);
+      const ringN = add(new THREE.TorusGeometry(0.21, 0.014, 8, 28), M('#5a4632'), 0.22, 0.55, 0.03);
+      const meshN = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.34, 14, 4, true), new THREE.MeshBasicMaterial({ color: '#d8e4e0', wireframe: true, transparent: true, opacity: 0.75 }));
+      meshN.position.set(0.22, 0.38, 0.03); meshN.rotation.x = Math.PI; pg.add(meshN);
+      add(new THREE.SphereGeometry(0.055, 12, 8), M('#9fc6d8'), 0.2, 0.34, 0.05).scale.set(1.5, 0.7, 0.5); }
+    if (o.prop === 'ladle') { add(new THREE.CylinderGeometry(0.013, 0.013, 0.5, 8), M('#8a6238'), 0.04, 0.08, 0.03, 0, 0, -0.35);
+      add(new THREE.SphereGeometry(0.085, 18, 10, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55), M('#c8d2d8'), 0.13, 0.34, 0.03); }
+    if (o.prop === 'phone') { add(new RoundedBoxGeometry(0.11, 0.21, 0.018, 2, 0.012), M('#1c2026'), 0, 0.06, 0.04, -0.25);
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.18), new THREE.MeshBasicMaterial({ color: '#bfe8ff' })); scr.position.set(0, 0.065, 0.052); scr.rotation.x = -0.25; pg.add(scr); }
+    if (o.prop === 'flashlight') { add(new THREE.CylinderGeometry(0.032, 0.04, 0.24, 12), M('#2a2e36'), 0, 0.02, 0.08, Math.PI / 2 - 0.2);
+      const beam = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.42, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#ffe9a8', transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
+      beam.position.set(0, 0.06, 0.4); beam.rotation.x = -Math.PI / 2 + 0.2; pg.add(beam); }
+    if (o.prop === 'hose') { add(new THREE.TorusGeometry(0.17, 0.035, 10, 28), M('#e0d6b8'), -0.05, -0.12, 0.02, 0.2, 0.3);
+      add(new THREE.CylinderGeometry(0.028, 0.042, 0.3, 12), M('#c8a83a'), 0.08, 0.08, 0.1, Math.PI / 2 - 0.35, 0, -0.3); }
+    if (o.prop === 'rifle') { add(new THREE.BoxGeometry(0.04, 0.62, 0.06), M('#4a3a26'), 0.06, -0.05, 0.03, 0, 0, 0.5);
+      add(new THREE.CylinderGeometry(0.011, 0.011, 0.34, 8), M('#24262a'), 0.22, 0.28, 0.03, 0, 0, 0.5);
+      add(new THREE.BoxGeometry(0.035, 0.14, 0.045), M('#24262a'), 0.02, -0.12, 0.07, 0.3, 0, 0.5); }
+    if (o.prop === 'bowl') { const bowlM = add(new THREE.SphereGeometry(0.14, 24, 12, 0, Math.PI * 2, Math.PI * 0.42, Math.PI * 0.58), M('#f4f1ea'), 0, 0.02, 0.1);
+      add(new THREE.TorusGeometry(0.132, 0.012, 8, 28), M('#2e7d5b'), 0, 0.055, 0.1, Math.PI / 2);
+      for (const [bx, bz] of [[-0.05, 0.08], [0.04, 0.13], [0.0, 0.05]]) add(new THREE.SphereGeometry(0.037, 12, 10), M('#b08968'), bx, 0.07, bz);
+      add(new THREE.CylinderGeometry(0.008, 0.008, 0.2, 6), M('#c8d2d8'), 0.1, 0.12, 0.12, 0, 0, -0.7); }
+    root.updateMatrixWorld(true);
+    const palm2 = P(sd + 'Hand').lerp(P(sd + 'HandMiddle1'), 0.6), fwd2 = V(0, 0, 1).applyQuaternion(root.quaternion);
+    pg.position.copy(palm2).addScaledVector(fwd2, 0.04); pg.quaternion.copy(root.quaternion);
+    B(sd + 'Hand').attach(pg); propGroup = pg; }
   const mixer = new THREE.AnimationMixer(root); const actions = Object.fromEntries(Object.keys(CLIPS).map(k => [k, mixer.clipAction(CLIPS[k])]));
   if (o.clip) { actions[o.clip].play(); mixer.setTime(o.at || 0); }
-  return { dyn, root, head, hm, faceMesh, book: bookGroup, mixer, actions, bone: n => bone(root, n), opts: o };
+  return { dyn, root, head, hm, faceMesh, book: bookGroup, prop: propGroup, mixer, actions, bone: n => bone(root, n), opts: o };
 }
 
 // ---------- procedural work poses on top of the clips (for scenes Xbot has no clip for) ----------
