@@ -22,6 +22,8 @@ The look and the story formula follow the **RicksClips** YouTube channel ([@Rick
 | `engine/assets/props/` | Kenney Furniture Kit and KayKit Furniture Bits (both CC0), used for the office and home sets |
 | `engine/bu-guru.html` | Preview still of the buGuru preset in a classroom (`?variants=1` recolours the pieces three ways); `node engine/shoot-bu-guru.cjs out.png [variants]` writes the PNG |
 | `engine/profesi.html` | Labelled group still of the 10 profession presets; `node engine/shoot-profesi.cjs out.png` writes the PNG (2400×1150) |
+| `engine/kampung.js` | Reusable kampung environment: coconut palms, shade trees, wind-swayed grass, falling leaves, flowering bushes, dirt road, sand, rocks, flowing parit water with sun glitter, mist, drifting clouds, cinematic sunset sky/lighting with soft shadows; `buildKampung(scene)` + deterministic `update(t)` |
+| `engine/kampung.html` | Sunset kampung preview with ayah + anak for scale; `node engine/shoot-kampung.cjs out.png [clip.mp4]` writes a 1920x1080 still and optional 5 s vertical clip |
 | `engine/keluarga.html` | Labelled group still of the 12 family/neighbourhood presets; `node engine/shoot-keluarga.cjs out.png` writes the PNG (2400x1320) |
 | `tools/` | ElevenLabs voice with word timings, tempo fit, word-by-word captions, contact sheets |
 | `upstream-2d/` | The original 2D skill, audio and scripts from mromidev (MIT), for reference |

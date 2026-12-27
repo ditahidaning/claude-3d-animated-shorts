@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Kampung — aset lingkungan</title>
+<style>html,body{margin:0;background:#2a2438}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+// Kampung environment preview: sunset village set (kampung.js) with ayah + anak
+// for scale. Deterministic: window.seek(t) draws the exact frame at time t.
+// Render: node shoot-kampung.cjs out.png [clip.mp4]
+import * as THREE from 'three';
+import { makeStickRig } from './stickrig.js';
+import { buildKampung, roadX } from './kampung.js';
+
+const Q = new URLSearchParams(location.search);
+const WW = +(Q.get('w') || 1920), HH = +(Q.get('h') || 1080);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(WW, HH, false); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, WW / HH, 0.03, 400);
+const kampung = buildKampung(scene);
+
+const SR = await makeStickRig(scene, './assets/rigs/Xbot.glb'); SR.setInkRes(WW, HH);
+const ayah = SR.build({ ...SR.PRESETS.ayah }, V(roadX(2.2) - 0.35, 0, 2.2), 0.45);
+const anak = SR.build({ ...SR.PRESETS.anakLaki }, V(roadX(3.1) + 0.75, 0, 3.1), 0.85);
+
+const portrait = HH > WW;
+window.seek = (t) => {
+  kampung.update(t);
+  SR.clipAt(ayah, 'idle', 0.8 + (t % 2.4)); SR.updateLimbs(ayah);
+  SR.clipAt(anak, 'idle', 1.6 + (t % 2.4)); SR.updateLimbs(anak);
+  const push = Math.min(t, 6) * 0.16;                       // slow cinematic push-in
+  if (portrait) { camera.position.set(0.7 - push * 0.25, 2.35, 13.6 - push); camera.lookAt(0.2, 1.75, -7); }
+  else { camera.position.set(1.4 - push * 0.3, 2.7, 11.4 - push); camera.lookAt(-0.3, 1.8, -7); }
+  renderer.render(scene, camera);
+};
+window.seek(+(Q.get('t') || 2.5));
+window.ready = true;
+</script></body></html>
