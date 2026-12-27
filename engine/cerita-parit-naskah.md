@@ -3,7 +3,7 @@
 Cerita pendek vertikal 9:16 (±58 detik) dari aset yang sudah ada di repo ini:
 preset `ayah`, `anakLaki`, `ibuWarung`, lingkungan `kampung.js` (senja, parit,
 jalan tanah, kelapa, rumput bergoyang), bangunan `rumahPanggung` + `warung`
-dari `bangunan.js`. Subtitle kata per kata (kata aktif kuning) mengikuti narasi.
+dari `bangunan.js`. Subtitle kata per kata (kata aktif kuning) mengikuti narasi. Lip-sync: mulut pembicara buka-tutup per suku kata mengikuti timeline kata (bentuk per vokal), yang tidak bicara mulutnya tertutup — anak narator utama, Ibu Warung bicara baris 5–7, Ayah diam cuma senyum.
 
 Render: `node engine/shoot-cerita-parit.cjs stills <dir> <t...>` untuk cek
 framing, `node engine/shoot-cerita-parit.cjs render out.mp4 20` untuk video

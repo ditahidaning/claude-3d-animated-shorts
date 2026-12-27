@@ -121,6 +121,42 @@ const eyes = (g, o = {}) => { const ex = o.ex || 130, rx = o.rx || 40, ry = o.ry
     if (o.pupil !== false) { g.fillStyle = INK; g.beginPath(); g.arc(x + (o.px || 0) * 16, (o.py || 0) * 18, o.pr || 19, 0, 7); g.fill(); }
     if (o.lid) { g.fillStyle = INK; g.fillRect(x - rx - 4, -ry - 4, rx * 2 + 8, ry * o.lid + 4); g.strokeStyle = col; g.lineWidth = 16; g.beginPath(); g.moveTo(x - rx - 2, -ry + ry * o.lid); g.lineTo(x + rx + 2, -ry + ry * o.lid); g.stroke(); } } };
 const smile = (g, w = 50, y = 190, col = WH, lw = 17) => { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(-w, y); g.quadraticCurveTo(0, y + w * 0.6, w, y); g.stroke(); };
+// Dynamic mouth for lip-sync: own canvas decal over the face patch (same 1024 mapping as faceTex,
+// mouth centre at (0,196)). Pair with a face drawn WITHOUT a mouth. c.setMouth(open, wide, smile):
+// open 0..1 jaw, wide -1 (round o/u) .. 1 (wide i/e), smile 0..1 closed-mouth expression.
+function mouthDecal(r, shape, light) {
+  const c = document.createElement('canvas'); c.width = c.height = 1024;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const m = decal(r * 1.008, tex, 1, 0, shape);
+  const ink = light ? '#2a1612' : WH;
+  let lastKey = '';
+  function setMouth(open = 0, wide = 0, smileK = 0.6) {
+    open = Math.max(0, Math.min(1, open)); wide = Math.max(-1, Math.min(1, wide));
+    const key = [open, wide, smileK].map(v => Math.round(v * 20)).join(',');
+    if (key === lastKey) return; lastKey = key;
+    const g = c.getContext('2d'); g.clearRect(0, 0, 1024, 1024);
+    g.save(); g.translate(512, 520); g.lineCap = 'round'; g.lineJoin = 'round';
+    const y = 196;
+    if (open < 0.05) { // closed: smile arc, width/depth follow expression
+      const w = 54 + 32 * smileK;
+      g.strokeStyle = ink; g.lineWidth = 23; g.beginPath();
+      g.moveTo(-w, y - 6 * smileK); g.quadraticCurveTo(0, y + 14 + 30 * smileK, w, y - 6 * smileK); g.stroke();
+    } else {
+      const rx = 46 + 40 * ((wide + 1) / 2) + 12 * smileK;          // i/e wide, o/u round
+      const ry = 9 + open * (wide < 0 ? 74 : 58);
+      g.fillStyle = '#401b12'; g.beginPath(); g.ellipse(0, y + ry * 0.35, rx, ry, 0, 0, 7); g.fill();
+      if (open > 0.35) { g.fillStyle = '#c65b5b'; g.beginPath();   // tongue
+        g.ellipse(0, y + ry * 0.85, rx * 0.55, ry * 0.42, 0, 0, 7); g.fill(); }
+      if (open > 0.45 && wide > 0.1) { g.fillStyle = '#fdfaf2';    // upper teeth on wide vowels
+        g.beginPath(); g.ellipse(0, y - ry * 0.42, rx * 0.82, ry * 0.34, 0, 0, Math.PI); g.fill(); }
+      g.strokeStyle = ink; g.lineWidth = 15; g.beginPath();
+      g.ellipse(0, y + ry * 0.35, rx, ry, 0, 0, 7); g.stroke();
+    }
+    g.restore(); tex.needsUpdate = true;
+  }
+  setMouth(0, 0, 0.6);
+  return { mesh: m, setMouth };
+}
 const smirk = (g, y = 190, col = WH) => { g.strokeStyle = col; g.lineWidth = 17; g.beginPath(); g.moveTo(-55, y); g.quadraticCurveTo(10, y + 34, 70, y - 22); g.stroke(); };
 function shapeHead(geo, r, shape) { if (!shape) return geo; const p = geo.attributes.position, v = new THREE.Vector3();
   const S = { wide: [1.05, 0.98, 1.0, 0, 0], egg: [0.98, 1.04, 0.99, 0, 0], squircle: [1.03, 1.0, 1.0, 0, 0], potato: [1.02, 1.02, 1.0, 0, 0], rick: [0.93, 1.08, 0.95, 0.3, 0], rround: [1.02, 0.98, 0.98, 0.08, 0], rickw: [0.98, 1.03, 0.96, 0.35, 0] }[shape]   // rick*: taller, softly squared head like the RicksClips reference (owner 2026-11-10) || [1, 1, 1, 0, 0];
@@ -408,7 +444,9 @@ function build(o, pos = new THREE.Vector3(), ry = 0) {
   const r = RK ? (o.headR || 0.48) : 0.2, head = new THREE.Group(); head.position.copy(neckTop).add(V(0, RK ? r * (o.headLift ?? 0.5) : r * 0.95, RK ? r * (o.headFwd ?? 0) : 0.0));   // headLift/headFwd: chin outline stays in front of the body (owner 2026-11-10)
   let hm;
   if (o.head === 'box') { hm = mesh(new RoundedBoxGeometry(r * 1.9, r * 1.75, r * 1.7, 4, 0.07), headMat()); head.add(hm); head.add(decal(r * 0.85, faceTex(o.face), 1, r * 1.6)); }
-  else { const light = !!o.headCol; hm = mesh(shapeHead(new THREE.SphereGeometry(r, 56, 40), r, RK ? o.headShape : null), headMat({ gloss: o.flatHead ? 0 : o.gloss, base: o.headCol, shade: light ? 1 : 0, flat: o.flatHead, gain: o.headGain, ell: ({ rround: [1.02, 0.98, 0.98], rick: [0.93, 1.08, 0.95], rickw: [0.98, 1.03, 0.96], egg: [0.98, 1.04, 0.99], wide: [1.05, 0.98, 1.0], potato: [1.02, 1.02, 1.0] })[o.headShape] })); if (light) { if (RK && o.inkPx) hm.add(new THREE.Mesh(hm.geometry, inkPx(o.inkPx))); else if (RK && o.headInkClean) hm.add(new THREE.Mesh(hm.geometry, inkClean(o.headInk))); else ink(hm, RK ? (o.headInk ?? 0.075) : 0.006); } if (RK && o.headTall) hm.scale.y = o.headTall; head.add(hm); var faceMesh = decal(r, faceTex(o.face, light), o.glow || 1, 0, RK ? (o.headShape || null) : undefined); head.add(faceMesh); if (o.head === 'egg') head.scale.set(0.9, 1.16, 0.94); }
+  else { const light = !!o.headCol; hm = mesh(shapeHead(new THREE.SphereGeometry(r, 56, 40), r, RK ? o.headShape : null), headMat({ gloss: o.flatHead ? 0 : o.gloss, base: o.headCol, shade: light ? 1 : 0, flat: o.flatHead, gain: o.headGain, ell: ({ rround: [1.02, 0.98, 0.98], rick: [0.93, 1.08, 0.95], rickw: [0.98, 1.03, 0.96], egg: [0.98, 1.04, 0.99], wide: [1.05, 0.98, 1.0], potato: [1.02, 1.02, 1.0] })[o.headShape] })); if (light) { if (RK && o.inkPx) hm.add(new THREE.Mesh(hm.geometry, inkPx(o.inkPx))); else if (RK && o.headInkClean) hm.add(new THREE.Mesh(hm.geometry, inkClean(o.headInk))); else ink(hm, RK ? (o.headInk ?? 0.075) : 0.006); } if (RK && o.headTall) hm.scale.y = o.headTall; head.add(hm); var faceMesh = decal(r, faceTex(o.face, light), o.glow || 1, 0, RK ? (o.headShape || null) : undefined); head.add(faceMesh); if (o.head === 'egg') head.scale.set(0.9, 1.16, 0.94);
+    var mouth = o.lipSync ? mouthDecal(r, RK ? (o.headShape || null) : undefined, light) : null;
+    if (mouth) head.add(mouth.mesh); }   // o.lipSync: dynamic mouth, face must be drawn mouthless
   if (o.beard) { const bm = RK ? cloth(o.beard, { map: ribTex, ao: 0.75 }) : toon(o.beard, { rim: 0.5 }); const bd = mesh(new THREE.SphereGeometry(r * 0.62, 24, 16, 0, Math.PI * 2, Math.PI * 0.35, Math.PI * 0.65), bm, { ink: RK ? 0.012 : 0.004 }); bd.scale.set(RK ? 0.58 : 1.0, RK ? 0.78 : 1.25, 0.62); bd.position.set(0, -r * (RK ? 0.72 : 0.42), r * (RK ? 0.62 : 0.62)); head.add(bd);
     const ms = mesh(new THREE.TorusGeometry(r * 0.28, 0.022, 6, 16, Math.PI), bm); ms.position.set(0, -r * 0.22, r * 0.93); ms.rotation.z = Math.PI; if (!RK) head.add(ms); }
   if (o.glasses) { const gm = toon('#141216', { rim: 0.6 }); for (const sd of [-1, 1]) { const ring = mesh(new THREE.TorusGeometry(r * (RK ? 0.3 : 0.2), RK ? 0.022 : 0.008, 8, 32), gm, { cast: false }); const a = sd * (RK ? 0.46 : 0.25); ring.position.set(Math.sin(a) * r * 1.03, RK ? -r * 0.02 : 0.0, Math.cos(a) * r * 1.03); ring.rotation.y = a; head.add(ring); }
@@ -556,7 +594,9 @@ function build(o, pos = new THREE.Vector3(), ry = 0) {
     B(sd + 'Hand').attach(pg); propGroup = pg; }
   const mixer = new THREE.AnimationMixer(root); const actions = Object.fromEntries(Object.keys(CLIPS).map(k => [k, mixer.clipAction(CLIPS[k])]));
   if (o.clip) { actions[o.clip].play(); mixer.setTime(o.at || 0); }
-  return { dyn, root, head, hm, faceMesh, book: bookGroup, prop: propGroup, mixer, actions, bone: n => bone(root, n), opts: o };
+  return { dyn, root, head, hm, faceMesh, mouthMesh: mouth && mouth.mesh,
+    setMouth: mouth ? mouth.setMouth : () => {},   // c.setMouth(open, wide, smile) — lip-sync, needs o.lipSync
+    book: bookGroup, prop: propGroup, mixer, actions, bone: n => bone(root, n), opts: o };
 }
 
 // ---------- procedural work poses on top of the clips (for scenes Xbot has no clip for) ----------
