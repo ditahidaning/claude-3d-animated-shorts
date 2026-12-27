@@ -33,7 +33,7 @@ window.seek = (t) => {
   SR.clipAt(ayah, 'idle', 0.8 + (t % 2.4)); SR.updateLimbs(ayah);
   SR.clipAt(anak, 'idle', 1.6 + (t % 2.4)); SR.updateLimbs(anak);
   const push = Math.min(t, 6) * 0.16;                       // slow cinematic push-in
-  if (portrait) { camera.position.set(0.7 - push * 0.25, 2.35, 13.6 - push); camera.lookAt(0.2, 1.75, -7); }
+  if (portrait) { camera.position.set(0.7 - push * 0.25, 3.15, 12.9 - push); camera.lookAt(0.2, 1.3, -7); }
   else { camera.position.set(1.4 - push * 0.3, 2.7, 11.4 - push); camera.lookAt(-0.3, 1.8, -7); }
   renderer.render(scene, camera);
 };
