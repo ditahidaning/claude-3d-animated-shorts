@@ -1,0 +1,236 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Lampu Seberang Parit</title>
+<style>html,body{margin:0;background:#10182e;overflow:hidden}canvas{display:block}
+#cap{position:fixed;left:0;right:0;bottom:9%;text-align:center;font-family:Arial,Helvetica,sans-serif;
+ font-weight:900;text-transform:uppercase;letter-spacing:.5px;pointer-events:none;padding:0 6%}
+#cap span{color:#fff;-webkit-text-stroke:3px #140d08;text-shadow:0 3px 0 #140d08,0 0 14px rgba(0,0,0,.65)}
+#cap span.on{color:#ffd23e}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+<body><div id="cap"></div><script type="module">
+// Cerita vertikal "Lampu Seberang Parit" — Damar, Teman, Ayah, Nek Timah.
+// Aset kita: preset anakLaki/tetanggaLaki/ayah/nenek + kampung (malam) + rumahPanggung + rumahTembok + parit.
+// Lampu rumah Nek berkedip 3x, Damar membalas senter; malam itu 2x, 1x, gelap; penutup fajar menyeberang.
+// Deterministik: window.seek(t). Lip-sync mulut pembicara per suku kata, diam saat tidak bicara.
+import * as THREE from 'three';
+import { makeStickRig } from './stickrig.js';
+import { buildKampung } from './kampung.js';
+import { rumahPanggung, rumahTembok, pagarBambu } from './bangunan.js';
+const TL = {"total": 59.14, "lines": [{"speaker": "damar", "start": 0.3, "dur": 5.31, "words": [{"w": "Tiap", "t": 0.42, "d": 0.298}, {"w": "jam", "t": 0.718, "d": 0.224}, {"w": "sembilan,", "t": 0.942, "d": 0.746}, {"w": "rumah", "t": 1.688, "d": 0.373}, {"w": "kosong", "t": 2.06, "d": 0.447}, {"w": "di", "t": 2.508, "d": 0.149}, {"w": "seberang", "t": 2.657, "d": 0.596}, {"w": "parit", "t": 3.253, "d": 0.373}, {"w": "menyalakan", "t": 3.626, "d": 0.746}, {"w": "lampu", "t": 4.372, "d": 0.373}, {"w": "tiga", "t": 4.744, "d": 0.298}, {"w": "kali.", "t": 5.043, "d": 0.447}]}, {"speaker": "damar", "start": 5.96, "dur": 1.55, "words": [{"w": "Cuma", "t": 6.08, "d": 0.194}, {"w": "aku", "t": 6.274, "d": 0.146}, {"w": "yang", "t": 6.42, "d": 0.194}, {"w": "berani", "t": 6.614, "d": 0.291}, {"w": "membalas.", "t": 6.905, "d": 0.485}]}, {"speaker": "damar", "start": 7.86, "dur": 5.16, "words": [{"w": "Awalnya", "t": 7.98, "d": 0.662}, {"w": "cuma", "t": 8.642, "d": 0.378}, {"w": "iseng.", "t": 9.021, "d": 0.662}, {"w": "Lama-lama,", "t": 9.683, "d": 1.041}, {"w": "itu", "t": 10.724, "d": 0.284}, {"w": "permainan", "t": 11.008, "d": 0.852}, {"w": "rahasiaku.", "t": 11.859, "d": 1.041}]}, {"speaker": "teman", "start": 13.37, "dur": 4.57, "words": [{"w": "Itu", "t": 13.49, "d": 0.26}, {"w": "hantu,", "t": 13.75, "d": 0.606}, {"w": "Mar!", "t": 14.356, "d": 0.26}, {"w": "Nek", "t": 14.616, "d": 0.26}, {"w": "Timah", "t": 14.876, "d": 0.433}, {"w": "kan", "t": 15.309, "d": 0.26}, {"w": "sudah", "t": 15.568, "d": 0.433}, {"w": "dibawa", "t": 16.001, "d": 0.52}, {"w": "anaknya", "t": 16.521, "d": 0.606}, {"w": "ke", "t": 17.127, "d": 0.173}, {"w": "kota.", "t": 17.3, "d": 0.52}]}, {"speaker": "damar", "start": 18.29, "dur": 2.77, "words": [{"w": "Aku", "t": 18.41, "d": 0.173}, {"w": "tidak", "t": 18.582, "d": 0.288}, {"w": "membantah.", "t": 18.87, "d": 0.633}, {"w": "Hantu", "t": 19.503, "d": 0.288}, {"w": "pun", "t": 19.79, "d": 0.173}, {"w": "boleh", "t": 19.963, "d": 0.288}, {"w": "punya", "t": 20.25, "d": 0.288}, {"w": "teman.", "t": 20.538, "d": 0.403}]}, {"speaker": "damar", "start": 21.41, "dur": 6.06, "words": [{"w": "Malam", "t": 21.53, "d": 0.493}, {"w": "itu,", "t": 22.023, "d": 0.493}, {"w": "lampunya", "t": 22.516, "d": 0.789}, {"w": "cuma", "t": 23.306, "d": 0.395}, {"w": "menyala", "t": 23.7, "d": 0.691}, {"w": "dua", "t": 24.391, "d": 0.296}, {"w": "kali.", "t": 24.687, "d": 0.592}, {"w": "Lalu", "t": 25.278, "d": 0.395}, {"w": "satu.", "t": 25.673, "d": 0.592}, {"w": "Lalu", "t": 26.265, "d": 0.395}, {"w": "gelap.", "t": 26.659, "d": 0.691}]}, {"speaker": "damar", "start": 27.82, "dur": 1.2, "words": [{"w": "Ayah!", "t": 27.94, "d": 0.16}, {"w": "Lampunya", "t": 28.1, "d": 0.32}, {"w": "tidak", "t": 28.42, "d": 0.2}, {"w": "dibalas!", "t": 28.62, "d": 0.28}]}, {"speaker": "ayah", "start": 29.37, "dur": 3.88, "words": [{"w": "Lampu", "t": 29.49, "d": 1.3}, {"w": "apa,", "t": 30.79, "d": 1.3}, {"w": "Mar?", "t": 32.09, "d": 1.04}]}, {"speaker": "damar", "start": 33.6, "dur": 2.3, "words": [{"w": "Untuk", "t": 33.72, "d": 0.278}, {"w": "pertama", "t": 33.998, "d": 0.39}, {"w": "kalinya,", "t": 34.388, "d": 0.501}, {"w": "aku", "t": 34.889, "d": 0.167}, {"w": "menyeberang.", "t": 35.056, "d": 0.724}]}, {"speaker": "ayah", "start": 36.25, "dur": 3.1, "words": [{"w": "Nek!", "t": 36.37, "d": 0.78}, {"w": "Nek", "t": 37.15, "d": 0.78}, {"w": "Timah!", "t": 37.93, "d": 1.3}]}, {"speaker": "nek", "start": 39.7, "dur": 4.74, "words": [{"w": "Tiga", "t": 39.82, "d": 0.514}, {"w": "kali", "t": 40.334, "d": 0.514}, {"w": "itu", "t": 40.849, "d": 0.386}, {"w": "artinya...", "t": 41.234, "d": 1.157}, {"w": "aku", "t": 42.391, "d": 0.386}, {"w": "masih", "t": 42.777, "d": 0.643}, {"w": "hidup.", "t": 43.42, "d": 0.9}]}, {"speaker": "nek", "start": 44.79, "dur": 5.5, "words": [{"w": "Dulu", "t": 44.91, "d": 0.457}, {"w": "suamiku", "t": 45.367, "d": 0.8}, {"w": "yang", "t": 46.168, "d": 0.457}, {"w": "membalas.", "t": 46.625, "d": 1.143}, {"w": "Kukira", "t": 47.769, "d": 0.686}, {"w": "dia", "t": 48.455, "d": 0.343}, {"w": "datang", "t": 48.798, "d": 0.686}, {"w": "lagi.", "t": 49.484, "d": 0.686}]}, {"speaker": "damar", "start": 50.64, "dur": 7.2, "words": [{"w": "Sekarang", "t": 50.76, "d": 0.696}, {"w": "tiap", "t": 51.456, "d": 0.348}, {"w": "jam", "t": 51.804, "d": 0.261}, {"w": "sembilan,", "t": 52.065, "d": 0.87}, {"w": "aku", "t": 52.935, "d": 0.261}, {"w": "tidak", "t": 53.196, "d": 0.435}, {"w": "cuma", "t": 53.631, "d": 0.348}, {"w": "membalas.", "t": 53.979, "d": 0.87}, {"w": "Siangnya,", "t": 54.849, "d": 0.87}, {"w": "aku", "t": 55.719, "d": 0.261}, {"w": "dan", "t": 55.98, "d": 0.261}, {"w": "Ayah", "t": 56.241, "d": 0.348}, {"w": "menyeberang.", "t": 56.589, "d": 1.131}]}]};
+const Q = new URLSearchParams(location.search);
+const WW = +(Q.get('w') || 720), HH = +(Q.get('h') || 1280);
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), ss=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const lerp=(a,b,k)=>a+(b-a)*k;
+const renderer = new THREE.WebGLRenderer({ antialias:false, preserveDrawingBuffer:true });
+renderer.setSize(WW,HH,false); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
+document.body.appendChild(renderer.domElement);
+document.getElementById('cap').style.fontSize = Math.round(WW*0.074)+'px';
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(46, WW/HH, 0.03, 500);
+const kampung = buildKampung(scene,{grass:2000});
+kampung.sun.shadow.mapSize.set(1024,1024);
+// ---- malam: redupkan matahari jadi cahaya bulan, kubah langit malam + bintang + bulan ----
+const lights=[]; scene.traverse(o=>{ if(o.isLight) lights.push(o); });
+const hemi = lights.find(l=>l.isHemisphereLight), fill = lights.filter(l=>l.isDirectionalLight)[1];
+const nightU = { uFade:{value:1} };
+const nightSky = new THREE.Mesh(new THREE.SphereGeometry(290,32,16), new THREE.ShaderMaterial({
+  side:THREE.BackSide, depthWrite:false, fog:false, transparent:true, uniforms:nightU,
+  vertexShader:'varying vec3 vp; void main(){ vp=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader:`uniform float uFade; varying vec3 vp;
+    float hash(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
+    void main(){ float h=vp.y;
+      vec3 c=mix(vec3(0.10,0.14,0.26), vec3(0.03,0.05,0.13), smoothstep(0.0,0.55,h));
+      c=mix(vec3(0.16,0.13,0.18), c, smoothstep(-0.05,0.03,h));
+      vec3 cell=floor(vp*160.0); float st=step(0.997,hash(cell))*smoothstep(0.05,0.3,h);
+      c+=vec3(0.9,0.95,1.0)*st*0.85;
+      vec3 md=normalize(vec3(-0.38,0.44,-0.82)); float ma=max(0.0,dot(normalize(vp),md));
+      c+=vec3(0.75,0.82,1.0)*pow(ma,60.0)*0.35;
+      c+=vec3(0.92,0.95,1.0)*smoothstep(0.99955,0.99975,ma)*1.6;
+      gl_FragColor=vec4(c,uFade); }`}));
+nightSky.renderOrder=-1; scene.add(nightSky);
+const C = h=>new THREE.Color(h);
+function setDayNight(k){ // k=0 malam, 1 fajar/senja hangat
+  kampung.sun.intensity=lerp(0.6,2.9,k); kampung.sun.color.copy(C('#8fb4ff')).lerp(C('#ffb066'),k);
+  if(hemi){ hemi.intensity=lerp(0.38,1.05,k); hemi.color.copy(C('#33477a')).lerp(C('#ffd9b0'),k);
+    hemi.groundColor.copy(C('#1c2a1e')).lerp(C('#4a5a34'),k); }
+  if(fill) fill.intensity=lerp(0.16,0.5,k);
+  scene.fog.color.copy(C('#141f3a')).lerp(C('#e8a37c'),k);
+  nightU.uFade.value=1-k;
+}
+// ---- bangunan: rumah Damar kiri, rumah Nek Timah seberang parit kanan ----
+const rumahDamar = rumahTembok(); rumahDamar.position.set(-5.2,0,-6.2); rumahDamar.rotation.y=0.35; scene.add(rumahDamar);
+const rumahNek = rumahPanggung(); rumahNek.position.set(8.2,0,-6.8); rumahNek.rotation.y=-0.32; scene.add(rumahNek);
+const pagar = pagarBambu({len:5}); pagar.position.set(-4.4,0,3.6); pagar.rotation.y=0.5; scene.add(pagar);
+const pagar2 = pagarBambu({len:4}); pagar2.position.set(6.2,0,3.2); pagar2.rotation.y=-0.45; scene.add(pagar2);
+// lampu jendela Nek Timah (berkedip) + halo + cahaya titik
+const lampMat = new THREE.MeshBasicMaterial({ color:'#1a2436' });
+const lampWin = new THREE.Mesh(new THREE.PlaneGeometry(0.66,0.84), lampMat);
+lampWin.position.set(6.19,2.05,-4.83); lampWin.rotation.y=-0.32; scene.add(lampWin);
+const lampFrame = new THREE.Mesh(new THREE.BoxGeometry(0.8,0.98,0.07),
+  new THREE.MeshStandardMaterial({color:'#4a3826',roughness:0.9}));
+lampFrame.position.set(6.21,2.05,-4.88); lampFrame.rotation.y=-0.32; scene.add(lampFrame);
+const haloMat = new THREE.MeshBasicMaterial({ color:'#ffca6a', transparent:true, opacity:0,
+  blending:THREE.AdditiveBlending, depthWrite:false });
+const halo = new THREE.Mesh(new THREE.CircleGeometry(1.55,24), haloMat);
+halo.position.set(6.16,2.05,-4.75); halo.rotation.y=-0.32; scene.add(halo);
+const nekWinMats=[]; rumahNek.traverse(o=>{ const ms=Array.isArray(o.material)?o.material:[o.material];
+  for(const m of ms) if(m&&m.emissive&&m.emissiveIntensity>0.3&&!nekWinMats.includes(m)) nekWinMats.push(m); });
+const nekHouseLights=[]; rumahNek.traverse(o=>{ if(o.isLight) nekHouseLights.push(o); });
+const lampLight = new THREE.PointLight('#ffb85e',0,14,1.6); lampLight.position.set(6.1,2.0,-4.2); scene.add(lampLight);
+// lampu teras rumah Damar (hangat, tetap) + senter Damar (membalas)
+const porchLight = new THREE.PointLight('#ffc27a',5,9,1.8); porchLight.position.set(-3.6,2.2,-3.4); scene.add(porchLight);
+const torchMat = new THREE.MeshBasicMaterial({ color:'#fff3c4', transparent:true, opacity:0,
+  blending:THREE.AdditiveBlending, depthWrite:false });
+const torch = new THREE.Mesh(new THREE.CircleGeometry(0.17,18), torchMat); scene.add(torch);
+const torchLight = new THREE.PointLight('#ffe9a8',0,8,1.7); scene.add(torchLight);
+// kunang-kunang deterministik
+const FF=42, ffPos=new Float32Array(FF*3), ffSeed=[];
+for(let i=0;i<FF;i++){ ffSeed.push([Math.sin(i*37.7)*6.5, 0.5+((i*53)%10)/6, -6+((i*29)%12), i*1.37]); }
+const ffGeo=new THREE.BufferGeometry(); ffGeo.setAttribute('position',new THREE.BufferAttribute(ffPos,3));
+const fireflies=new THREE.Points(ffGeo,new THREE.PointsMaterial({color:'#ffe98a',size:0.07,transparent:true,opacity:0.9}));
+scene.add(fireflies);
+// ---- karakter ----
+const SR = await makeStickRig(scene, './assets/rigs/Xbot.glb'); SR.setInkRes(WW,HH);
+const faceNoMouth = (browY, browLift) => g => { SR.eyes(g, { ex:96, rx:34, ry:47, pupil:false });
+  g.strokeStyle = SR.WH; g.lineWidth = 19;
+  for (const sd of [-1,1]) { g.beginPath(); g.moveTo(sd*54, browY+browLift);
+    g.quadraticCurveTo(sd*100, browY-22, sd*146, browY+browLift*0.4); g.stroke(); } };
+const damar = SR.build({ ...SR.PRESETS.anakLaki, prop:undefined, backBox:undefined, lipSync:true, face:faceNoMouth(-116,-6) }, V(-0.7,0,2.8), 0.75);
+const teman = SR.build({ ...SR.PRESETS.tetanggaLaki, scale:0.7, prop:undefined, skirt:undefined, lipSync:true, face:faceNoMouth(-112,-10) }, V(-1.8,0,2.3), 0.95);
+const ayah  = SR.build({ ...SR.PRESETS.ayah, prop:undefined, lipSync:true, face:faceNoMouth(-102,2) }, V(-3.0,0,-0.2), 0.35);
+const nek   = SR.build({ ...SR.PRESETS.nenek, prop:'cane', lipSync:true, face:faceNoMouth(-104,6) }, V(6.55,0,-4.0), -0.55);
+const CAST = { damar, teman, ayah, nek };
+// ---- lip-sync per suku kata ----
+const VOWEL = { a:[1.0,0.25], e:[0.75,0.55], i:[0.55,1.0], o:[0.85,-0.75], u:[0.7,-0.95] };
+function mouthForWord(w, local){
+  const word=w.toLowerCase().replace(/[^a-z]/g,'');
+  const syl=[...word.matchAll(/[^aiueo]*([aiueo]+)[^aiueo]*/g)];
+  if(!syl.length) return [0.25,0];
+  const pos=Math.min(0.999,local)*syl.length, si=Math.floor(pos), p=pos-si;
+  const [openK,wide]=VOWEL[syl[si][1][0]]||[0.8,0];
+  let env=Math.pow(Math.sin(Math.PI*p),0.75);
+  const onset=syl[si][0][0];
+  if('mbp'.includes(onset)&&p<0.22) env*=p/0.22*0.3;
+  return [env*openK,wide];
+}
+function lipSync(t){
+  let speaker=null, shape=[0,0];
+  for(const L of TL.lines){
+    if(t<L.start||t>L.start+L.dur) continue;
+    const wi=L.words.findIndex(w=>t>=w.t&&t<w.t+w.d);
+    if(wi<0) break;
+    speaker=CAST[L.speaker]; shape=mouthForWord(L.words[wi].w,(t-L.words[wi].t)/L.words[wi].d);
+    break;
+  }
+  const smile={damar:t>50.6?0.8:0.5, teman:0.45, ayah:t>39.7?0.7:0.35, nek:0.75};
+  for(const [name,c] of Object.entries(CAST)){
+    if(c===speaker){ c.setMouth(shape[0],shape[1],smile[name]); c.head.rotation.x=shape[0]*0.045; }
+    else { c.setMouth(0,0,smile[name]); c.head.rotation.x=0; }
+  }
+}
+// ---- jalur gerak [t,x,z,ry] ----
+const PATHS = {
+ damar:[[0,-0.7,2.8,0.75],[13.3,-0.55,2.65,0.8],[21.4,-0.55,2.65,0.85],[27.8,-0.55,2.65,-0.6],
+        [29.3,-2.15,0.55,-1.05],[33.6,1.45,1.8,1.57],[36.2,5.25,1.15,1.15],[39.7,5.65,-3.35,0.85],
+        [50.6,1.25,1.8,1.57],[57.8,5.45,0.55,1.05],[59.2,5.45,0.55,0.7]],
+ ayah:[[0,-3.0,-0.2,0.35],[33.6,-3.0,-0.2,0.5],[34.2,0.65,2.35,1.57],[36.2,4.55,1.95,1.3],
+       [39.7,4.95,-2.95,0.75],[50.6,0.45,2.35,1.57],[57.8,4.65,1.25,1.1],[59.2,4.65,1.25,0.8]],
+ teman:[[0,-1.8,2.3,0.95],[21.4,-1.8,2.3,0.95]],
+ nek:[[0,6.55,0,-4.0,-0.55],[59.2,6.55,0,-4.0,-0.55]].map(a=>[a[0],a[1],a[3],a[4]]),
+};
+function place(c,path,t,phase,special){
+  let i=0; while(i<path.length-2&&t>path[i+1][0]) i++;
+  const a=path[i],b=path[i+1],k=ss((t-a[0])/Math.max(0.001,b[0]-a[0]));
+  const x=lerp(a[1],b[1],k),z=lerp(a[2],b[2],k);
+  const dist=Math.hypot(b[1]-a[1],b[2]-a[2]), moving=dist>0.05&&t>a[0]&&t<b[0];
+  const speed=moving?dist/Math.max(0.001,b[0]-a[0]):0;
+  c.root.position.set(x,0,z); c.root.rotation.y=lerp(a[3],b[3],k);
+  const clip=special||(moving?(speed>1.55?'run':'walk'):'idle');
+  SR.clipAt(c,clip,phase+(moving?t*1.15:t%2.4)); SR.updateLimbs(c);
+  return {x,z,ry:c.root.rotation.y};
+}
+// ---- lampu berkedip ----
+const pulses=(t,starts,dur,level=1)=>starts.reduce((m,s)=>Math.max(m,level*ss((t-s)/0.09)*ss((s+dur-t)/0.14)),0);
+function lampLevel(t){
+  let l=0;
+  l=Math.max(l,pulses(t,[1.1,2.15,3.2],0.62));            // tiga kali
+  l=Math.max(l,pulses(t,[8.8,9.85,10.9],0.62));           // permainan rahasia
+  if(t>13.4&&t<21.4) l=Math.max(l,0.34+0.06*Math.sin(t*7)); // teman menakut-nakuti: redup bergetar
+  l=Math.max(l,pulses(t,[22.4,23.9],0.62));               // cuma dua kali
+  l=Math.max(l,pulses(t,[25.9],0.5,0.55));                // lalu satu, lebih redup
+  if(t>39.7) l=Math.max(l,0.85);                          // di dalam rumah Nek, hangat
+  return l*(1-ss((t-50.6)/3.5));                          // fajar: lampu kalah terang
+}
+function torchLevel(t){
+  let l=pulses(t,[6.15,6.78,7.32],0.34);                  // Damar membalas tiga kali
+  l=Math.max(l,pulses(t,[12.0,12.65,13.15],0.34));
+  if(t>33.6&&t<39.7) l=Math.max(l,0.75);                  // senter saat menyeberang
+  return l;
+}
+// ---- bidikan kamera [t0,posA,posB,lookA,lookB] ----
+const SHOTS=[
+ [0,    [0.7,3.5,15.8],[0.7,3.1,14.4],[1.7,1.4,-4.6],[1.7,1.35,-4.6]],
+ [7.86, [1.9,1.65,7.4],[1.65,1.55,6.8],[-0.1,1.05,0.6],[0.1,1.05,0.2]],
+ [13.37,[1.0,1.55,7.6],[0.8,1.45,7.0],[-1.15,0.95,2.45],[-1.15,0.95,2.45]],
+ [18.29,[1.7,1.5,6.6],[1.45,1.42,6.0],[-0.25,1.0,1.3],[-0.1,1.0,1.0]],
+ [21.41,[3.2,2.1,7.0],[4.1,1.95,4.8],[7.0,1.8,-5.0],[6.85,1.85,-4.7]],
+ [27.82,[0.3,1.75,5.8],[0.0,1.65,5.2],[-2.65,1.1,-0.2],[-2.65,1.1,-0.2]],
+ [33.6, [3.4,2.0,8.8],[3.4,1.85,8.0],[3.4,0.9,1.6],[3.5,0.9,1.4]],
+ [36.25,[3.1,1.85,3.0],[3.5,1.75,1.9],[6.3,1.45,-4.3],[6.4,1.45,-4.3]],
+ [39.7, [3.55,1.7,0.7],[3.85,1.62,0.1],[6.15,1.3,-3.85],[6.2,1.3,-3.9]],
+ [44.79,[4.2,1.6,-0.35],[4.45,1.55,-0.8],[6.35,1.32,-4.0],[6.4,1.32,-4.0]],
+ [50.64,[1.2,2.5,12.2],[1.0,3.1,14.2],[1.5,1.35,-3.2],[1.4,1.5,-3.6]],
+];
+const capEl=document.getElementById('cap'); let lastCap='';
+function caption(t){
+  let html='';
+  for(const L of TL.lines){
+    if(t<L.start-0.05||t>L.start+L.dur+0.25) continue;
+    let wi=L.words.findIndex(w=>t<w.t+w.d); if(wi<0) wi=L.words.length-1;
+    const chunk=Math.floor(wi/4)*4;
+    html=L.words.slice(chunk,chunk+4).map((w,j)=>`<span class="${chunk+j===wi?'on':''}">${w.w}</span>`).join(' ');
+    break;
+  }
+  if(html!==lastCap){ capEl.innerHTML=html; lastCap=html; }
+}
+window.seek=(t)=>{
+  kampung.update(t);
+  if(rumahDamar.userData.update) rumahDamar.userData.update(t);
+  if(rumahNek.userData.update) rumahNek.userData.update(t);
+  setDayNight(ss((t-50.2)/4.2));
+  teman.root.visible = t>12.9&&t<21.5;
+  nek.root.visible = t>39.2;
+  ayah.root.visible = t>27.4;
+  const dPos=place(damar,PATHS.damar,t,1.7);
+  place(teman,PATHS.teman,t,0.4,(t>13.37&&t<17.94)?'agree':null);
+  place(ayah,PATHS.ayah,t,0.8,(t>27.8&&t<29.3)?'sad_pose':null);
+  place(nek,PATHS.nek,t,1.1,(t>54)?'agree':null);
+  lipSync(t);
+  const ll=lampLevel(t);
+  lampMat.color.copy(C('#1a2436')).lerp(C('#ffd27a'),ll);
+  haloMat.opacity=ll*0.22; lampLight.intensity=ll*7;
+  for(const m of nekWinMats) m.emissiveIntensity=0.05+ll*1.0;
+  for(const L of nekHouseLights) L.intensity=0.25+ll*5;
+  const tl2=torchLevel(t);
+  torch.position.set(dPos.x+Math.sin(dPos.ry)*0.55,1.05,dPos.z+Math.cos(dPos.ry)*0.55);
+  torch.lookAt(camera.position); torchMat.opacity=tl2*0.55;
+  torchLight.position.copy(torch.position); torchLight.intensity=tl2*7;
+  porchLight.intensity=5*(1-ss((t-50.6)/3.5))+0.6;
+  for(let i=0;i<FF;i++){ const s=ffSeed[i];
+    ffPos[i*3]=s[0]+Math.sin(t*0.5+s[3])*0.7; ffPos[i*3+1]=s[1]+Math.sin(t*0.8+s[3]*2)*0.25;
+    ffPos[i*3+2]=s[2]+Math.cos(t*0.4+s[3])*0.7; }
+  ffGeo.attributes.position.needsUpdate=true;
+  fireflies.material.opacity=0.85*(1-ss((t-50.2)/3));
+  let s=SHOTS[0]; for(const sh of SHOTS) if(t>=sh[0]) s=sh;
+  const k=ss(clamp((t-s[0])/6,0,1));
+  camera.position.set(lerp(s[1][0],s[2][0],k),lerp(s[1][1],s[2][1],k),lerp(s[1][2],s[2][2],k));
+  camera.lookAt(lerp(s[3][0],s[4][0],k),lerp(s[3][1],s[4][1],k),lerp(s[3][2],s[4][2],k));
+  torch.lookAt(camera.position);
+  caption(t);
+  renderer.render(scene,camera);
+};
+window.TOTAL=TL.total;
+window.seek(+(Q.get('t')||2));
+window.ready=true;
+</script></body></html>
